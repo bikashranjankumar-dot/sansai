@@ -1,0 +1,12 @@
+{
+  "rules": {
+    "brklive19": {
+      "football": {
+        "live": {
+          ".read": true,
+          ".write": true
+        }
+      }
+    }
+  }
+}

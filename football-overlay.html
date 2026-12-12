@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BRKLIVE19 Football Live Overlay</title>
+<style>
+:root{--accent:#7fffd4;--head:linear-gradient(180deg,#087b68,#062e3b);--detail:linear-gradient(90deg,#123e46,#25164b);--base:#071b28;--home:linear-gradient(100deg,#064d42,#12a889);--away:linear-gradient(100deg,#35145f,#853bd1);--scorebg:linear-gradient(135deg,#e4fff7,#72e8c5);--scorefg:#062c28;--mid:linear-gradient(180deg,#102d36,#160d2d);--custombg:#174b50;--customfg:#fff;--resultbg:#261346;--event:#55249b}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Arial,Helvetica,sans-serif}
+body{display:flex;align-items:flex-end;justify-content:center}
+#overlay{width:100%;padding:0 1.2vw 2.2vh;filter:drop-shadow(0 4px 7px #0009);position:relative}
+.tournament{width:max-content;max-width:76%;margin:0 auto -1px;padding:3px 18px 4px;border:2px solid var(--accent);border-bottom:0;border-radius:16px 16px 0 0;background:var(--head);color:#fff;text-align:center;font-weight:900;font-size:clamp(10px,1.15vw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.details{display:none;text-align:center;color:#fff;background:var(--detail);font-size:clamp(9px,.9vw,15px);font-weight:700;padding:2px 7px}
+.bar{min-height:clamp(38px,3.9vw,66px);display:grid;grid-template-columns:minmax(0,1fr) clamp(52px,7vw,110px) clamp(74px,10vw,150px) clamp(52px,7vw,110px) minmax(0,1fr);border:2px solid var(--accent);border-radius:15px;overflow:hidden;background:var(--base)}
+.team{display:flex;align-items:center;justify-content:center;min-width:0;padding:3px .8vw;color:white;font-size:clamp(13px,1.8vw,30px);font-weight:1000;text-shadow:0 2px 4px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home{background:var(--home)}.away{background:var(--away)}
+.score{display:flex;align-items:center;justify-content:center;background:var(--scorebg);color:var(--scorefg);font-size:clamp(21px,3vw,50px);font-weight:1000}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--mid);color:#fff;border-left:1px solid var(--accent);border-right:1px solid var(--accent);padding:3px}
+.period{font-size:clamp(9px,1vw,16px);font-weight:900;text-align:center}.clock{font-size:clamp(14px,1.65vw,26px);font-weight:1000;font-variant-numeric:tabular-nums}
+.meta{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;background:var(--detail);color:#fff;padding:2px 7px;font-size:clamp(9px,.95vw,15px);font-weight:800}
+.custom{display:none;text-align:center;background:var(--custombg);color:var(--customfg);font-weight:900;font-size:clamp(10px,1vw,16px);padding:2px 7px}
+.result{display:none;text-align:center;background:var(--resultbg);color:#fff;font-weight:1000;font-size:clamp(13px,1.5vw,24px);padding:5px 8px;border:2px solid var(--accent);border-top:0}
+.penalties{display:none;grid-template-columns:1fr 1fr;gap:8px;background:var(--detail);padding:5px 10px;border:1px solid var(--accent);border-top:0}
+.pen-team{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;color:#fff;font-size:clamp(9px,.95vw,15px);font-weight:900}
+.pen-name{max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pen-count{white-space:nowrap;color:#fff}
+.pen-dots{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}
+.pen-dot{width:clamp(16px,1.7vw,24px);height:clamp(16px,1.7vw,24px);border-radius:50%;display:inline-block;border:1px solid #ffffffa8;box-shadow:0 0 5px #0009}
+.pen-dot.scored{background:#20dc70;box-shadow:0 0 7px #20dc70a8}
+.pen-dot.missed{background:#ff334f;box-shadow:0 0 7px #ff334fa8}
+.pen-empty{font-size:9px;color:#c7d5e6}
+.event{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);display:none;padding:10px 22px;border-radius:14px;background:var(--event);border:3px solid var(--accent);color:white;font-size:clamp(28px,6vw,90px);font-weight:1000;text-shadow:0 3px 6px #000;white-space:nowrap}
+.event.show{display:block;animation:pop 1.8s ease both}@keyframes pop{0%{opacity:0;scale:.75}15%,75%{opacity:1;scale:1}100%{opacity:0;scale:1.05}}
+.live{position:fixed;right:1.5vw;top:1.5vh;color:white;font-size:clamp(10px,1vw,16px);font-weight:900;text-shadow:0 2px 4px #000}.live i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff253c;margin-right:5px;animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.35}}
+@media(max-width:600px){#overlay{padding-bottom:2vh}.bar{grid-template-columns:minmax(0,1fr) 38px 65px 38px minmax(0,1fr);min-height:48px}.team{font-size:clamp(11px,3vw,17px);white-space:normal;line-height:1.05}.tournament{max-width:90%;font-size:11px}.meta{gap:6px}}
+
+
+/* Pre-match presentation: show team names with VS until the clock starts. */
+.bar.pre-match{grid-template-columns:minmax(0,1fr) clamp(70px,10vw,150px) minmax(0,1fr)}
+.bar.pre-match .score,.bar.pre-match .mid{display:none!important}
+.vs{display:none;align-items:center;justify-content:center;background:linear-gradient(135deg,#f8d66d,#e99b25);color:#101a2b;font-size:clamp(22px,3vw,48px);font-weight:1000;font-style:italic;text-shadow:0 1px 0 #fff8}
+.bar.pre-match .vs{display:flex}
+.lineup-screen,.sub-screen{display:none;margin:5px auto 0;max-width:1200px;padding:7px 10px;border:2px solid var(--accent);border-radius:10px;background:linear-gradient(135deg,#071426,#123b68,#071426);color:#fff;box-shadow:0 4px 12px #0009}.lineup-title,.sub-title{font-size:clamp(11px,1.1vw,17px);font-weight:1000;color:var(--accent);text-align:center;margin-bottom:5px;letter-spacing:.08em}.lineup-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lineup-team{background:#ffffff10;border:1px solid #ffffff30;border-radius:7px;padding:5px;min-width:0}.lineup-team h3{font-size:clamp(10px,1vw,15px);margin:0 0 4px;text-align:center}.lineup-list{columns:2;column-gap:14px;font-size:clamp(9px,.85vw,13px);line-height:1.45}.sub-list{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;font-size:clamp(9px,.9vw,14px);font-weight:800}.sub-item{background:#ffffff14;border:1px solid #ffffff35;border-radius:6px;padding:4px 8px}
+/* Center the Playing XI presentation in the full video frame. */
+#overlay.lineup-mode{
+  position:fixed;
+  left:50%;
+  top:50%;
+  bottom:auto;
+  transform:translate(-50%,-50%);
+  width:min(94vw,1200px);
+  max-height:90vh;
+  overflow-y:auto;
+  padding:0;
+  margin:0;
+}
+#overlay.lineup-mode .lineup-screen{
+  display:block!important;
+  width:100%;
+  max-width:none;
+  max-height:90vh;
+  overflow-y:auto;
+  margin:0 auto;
+  padding:clamp(12px,2vw,24px);
+  border-width:3px;
+  border-radius:16px;
+  box-shadow:0 10px 35px #000c;
+}
+#overlay.lineup-mode .lineup-title{
+  font-size:clamp(18px,2vw,30px);
+  margin-bottom:clamp(10px,1.5vw,18px);
+}
+#overlay.lineup-mode .lineup-grid{gap:clamp(10px,1.5vw,20px)}
+#overlay.lineup-mode .lineup-team{padding:clamp(8px,1.2vw,16px)}
+#overlay.lineup-mode .lineup-team h3{font-size:clamp(14px,1.4vw,21px);margin-bottom:8px}
+#overlay.lineup-mode .lineup-list{font-size:clamp(12px,1.15vw,18px);line-height:1.7;column-gap:clamp(12px,2vw,26px)}
+@media(max-width:600px){
+  #overlay.lineup-mode{width:94vw;max-height:88vh}
+  #overlay.lineup-mode .lineup-grid{grid-template-columns:1fr;gap:8px}
+  #overlay.lineup-mode .lineup-screen{padding:10px}
+  #overlay.lineup-mode .lineup-list{font-size:13px;line-height:1.45}
+}
+.lineup-mode #overlay>.tournament,.lineup-mode #overlay>.details,.lineup-mode #overlay>.bar,.lineup-mode #overlay>.meta,.lineup-mode #overlay>.penalties,.lineup-mode #overlay>.custom,.lineup-mode #overlay>.result-screen,.lineup-mode #overlay>.referee-screen{display:none!important}.sub-mode #overlay>.tournament,.sub-mode #overlay>.details,.sub-mode #overlay>.bar,.sub-mode #overlay>.meta,.sub-mode #overlay>.penalties,.sub-mode #overlay>.custom,.sub-mode #overlay>.result-screen,.sub-mode #overlay>.referee-screen{display:none!important}.referee-screen{display:none;text-align:center;margin:0 auto;padding:5px 10px;border:2px solid var(--accent);border-radius:11px;background:linear-gradient(135deg,#071426,#123b68,#071426);color:#fff;box-shadow:0 4px 12px #000b;max-width:900px}
+.referee-title{font-size:clamp(10px,1vw,16px);font-weight:1000;letter-spacing:.12em;color:var(--accent);margin-bottom:2px}
+.referee-main{font-size:clamp(17px,2.1vw,32px);line-height:1.05;font-weight:1000;text-transform:uppercase;margin:1px 0 4px}
+.referee-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.referee-person{background:#ffffff12;border:1px solid #ffffff35;border-radius:7px;padding:3px 5px;min-width:0}
+.referee-role{font-size:clamp(8px,.72vw,11px);font-weight:900;color:var(--accent);letter-spacing:.05em;line-height:1.05}
+.referee-name{font-size:clamp(11px,1.15vw,17px);line-height:1.05;font-weight:900;margin-top:2px;overflow-wrap:anywhere}
+#overlay.referee-mode .tournament,#overlay.referee-mode .details,#overlay.referee-mode .bar,#overlay.referee-mode .meta,#overlay.referee-mode .penalties,#overlay.referee-mode .custom,#overlay.referee-mode .result-screen{display:none!important}
+#overlay.referee-mode .referee-screen{display:block}
+@media(max-width:600px){.referee-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.referee-screen{padding:4px 6px}.referee-main{font-size:18px}.referee-person{padding:3px}.referee-name{font-size:12px}}
+.result-screen{display:none;position:relative;overflow:hidden;text-align:center;margin:0 auto;
+  padding:clamp(6px,.85vw,12px) 10px clamp(6px,.9vw,13px);
+  border:2px solid var(--accent);border-radius:14px;
+  background:linear-gradient(105deg,#071426 0%,#123b68 48%,#071426 100%);
+  color:#fff;box-shadow:0 5px 18px #000b}
+.result-screen:before{content:"";position:absolute;inset:0 auto 0 0;width:7px;background:var(--accent)}
+.result-kicker{font-size:clamp(10px,1.1vw,17px);font-weight:1000;letter-spacing:.18em;color:var(--accent);margin-bottom:3px}
+.result-winner{font-size:clamp(24px,4.1vw,66px);line-height:1.02;font-weight:1000;text-transform:uppercase;
+  text-shadow:0 3px 0 #0008,0 0 18px #ffffff55;overflow-wrap:anywhere}
+.result-score{font-size:clamp(17px,2.3vw,36px);font-weight:1000;margin-top:3px;color:#fff}
+.result-message{font-size:clamp(10px,1.15vw,18px);font-weight:800;margin-top:3px;color:#dcecff}
+#overlay.result-mode .tournament,#overlay.result-mode .details,#overlay.result-mode .bar,
+#overlay.result-mode .meta,#overlay.result-mode .penalties,#overlay.result-mode .custom{display:none!important}
+#overlay.result-mode{padding-bottom:4vh}
+@media(max-width:600px){.result-screen{border-radius:9px;padding:8px 8px 10px}.result-winner{font-size:clamp(22px,7vw,38px)}}
+
+
+/* BRKLIVE19 broadcast entrance animations for every display type.
+   Animations run on the display panels themselves so the centered
+   Playing XI positioning and existing overlay layout remain intact. */
+@keyframes brkScreenEnter {
+  0% { opacity:0; transform:translateY(24px) scale(.96); filter:blur(3px); }
+  65% { opacity:1; transform:translateY(-3px) scale(1.01); filter:blur(0); }
+  100% { opacity:1; transform:translateY(0) scale(1); filter:blur(0); }
+}
+@keyframes brkSoftReveal {
+  0% { opacity:0; }
+  100% { opacity:1; }
+}
+@keyframes brkAccentSweep {
+  0% { box-shadow:0 0 0 rgba(0,220,255,0); }
+  55% { box-shadow:0 0 28px rgba(0,220,255,.32); }
+  100% { box-shadow:0 0 12px rgba(0,220,255,.12); }
+}
+/* Main scoreboard and its tournament/match information */
+#overlay>.tournament,
+#overlay>.details,
+#overlay>.bar,
+#overlay>.meta,
+#overlay>.penalties,
+#overlay>.custom,
+#overlay>.result,
+#overlay>.referee-screen,
+#overlay>.result-screen,
+#overlay>.lineup-screen,
+#overlay>.sub-screen {
+  animation:brkScreenEnter .65s cubic-bezier(.2,.8,.2,1) both;
+}
+/* Dedicated full-screen information panels */
+#overlay.lineup-mode .lineup-screen,
+#overlay.sub-mode .sub-screen,
+#overlay.referee-mode .referee-screen,
+#overlay.result-mode .result-screen {
+  animation:brkScreenEnter .75s cubic-bezier(.16,1,.3,1) both,
+            brkAccentSweep 1.1s ease-out both;
+}
+/* Stagger the team columns and player rows for a broadcast-style reveal */
+.lineup-team { animation:brkSoftReveal .65s ease both; }
+.lineup-team:nth-child(2) { animation-delay:.16s; }
+.lineup-list { animation:brkSoftReveal .8s ease both; }
+.sub-list { animation:brkSoftReveal .8s ease both; }
+.referee-person { animation:brkSoftReveal .55s ease both; }
+.result-winner { animation:brkSoftReveal .8s ease both; }
+.penalties { animation:brkScreenEnter .55s ease both, brkAccentSweep 1s ease-out both; }
+.event.show { animation:pop 1.8s ease both; }
+/* Respect accessibility settings and avoid motion where requested. */
+@media (prefers-reduced-motion: reduce) {
+  #overlay>.tournament,#overlay>.details,#overlay>.bar,#overlay>.meta,
+  #overlay>.penalties,#overlay>.custom,#overlay>.result,
+  #overlay>.referee-screen,#overlay>.result-screen,
+  #overlay>.lineup-screen,#overlay>.sub-screen,
+  #overlay.lineup-mode .lineup-screen,#overlay.sub-mode .sub-screen,
+  #overlay.referee-mode .referee-screen,#overlay.result-mode .result-screen,
+  .lineup-team,.lineup-list,.sub-list,.referee-person,.result-winner,.penalties {
+    animation:none!important;
+  }
+}
+
+</style></head><body>
+<div class="live"><i></i>LIVE</div>
+<div id="overlay"><div class="tournament" id="tournament"></div><div class="details" id="details"></div>
+<div class="bar pre-match" id="scoreBar"><div class="team home" id="home"></div><div class="vs" id="vs">VS</div><div class="score" id="hs">0</div><div class="mid"><div class="period" id="period">1st Half</div><div class="clock" id="clock">00:00</div></div><div class="score" id="as">0</div><div class="team away" id="away"></div></div>
+<div class="lineup-screen" id="lineupScreen">
+<div class="lineup-title">OFFICIAL PLAYING XI</div>
+<div class="lineup-grid">
+<div class="lineup-team"><h3 id="lineupHomeTitle">HOME • PLAYING XI</h3><div class="lineup-list" id="lineupHome"></div></div>
+<div class="lineup-team"><h3 id="lineupAwayTitle">AWAY • PLAYING XI</h3><div class="lineup-list" id="lineupAway"></div></div>
+</div></div>
+<div class="sub-screen" id="subScreen">
+<div class="sub-title">MATCH SUBSTITUTIONS</div>
+<div class="sub-list" id="subList">No substitutions recorded</div>
+</div>
+<div class="meta" id="meta"></div><div class="penalties" id="pens">
+<div class="pen-team"><span class="pen-name" id="homePenName">HOME</span><span class="pen-count" id="homePenCount">0/0</span><span class="pen-dots" id="homePenDots"></span></div>
+<div class="pen-team"><span class="pen-name" id="awayPenName">AWAY</span><span class="pen-count" id="awayPenCount">0/0</span><span class="pen-dots" id="awayPenDots"></span></div>
+</div><div class="custom" id="custom"></div><div class="result-screen" id="resultScreen"><div class="result-kicker">🏆 MATCH RESULT</div><div class="result-winner" id="resultWinner">WINNER</div><div class="result-score" id="resultScore"></div><div class="result-message" id="resultMessage"></div></div>
+<div class="referee-screen" id="refereeScreen">
+<div class="referee-title">MATCH OFFICIALS</div>
+<div class="referee-main" id="refereeMain">REFEREE</div>
+<div class="referee-grid">
+<div class="referee-person"><div class="referee-role">ASSISTANT REFEREE 1</div><div class="referee-name" id="ref1">—</div></div>
+<div class="referee-person"><div class="referee-role">ASSISTANT REFEREE 2</div><div class="referee-name" id="ref2">—</div></div>
+<div class="referee-person"><div class="referee-role">FOURTH OFFICIAL</div><div class="referee-name" id="fourth">—</div></div>
+</div></div>
+</div>
+<div class="event" id="event"></div>
+<script>
+const DB='https://sansai-5730f-default-rtdb.asia-southeast1.firebasedatabase.app/brklive19/football/live.json';
+const $=id=>document.getElementById(id);let lastEvent='';
+function safe(v){return String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]))}
+function txt(v,fallback=''){ return v===undefined||v===null||v===''?fallback:String(v)}
+function fmt(v){v=Math.max(0,Number(v)||0);return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0')}
+function showEvent(e){if(!e||!e.stamp||String(e.stamp)===lastEvent)return;lastEvent=String(e.stamp);let names={'goal':'GOAL!','yellow':'YELLOW CARD','red':'RED CARD','penalty-goal':'PENALTY SCORED!','penalty-miss':'PENALTY MISSED'};let label=names[e.type]||String(e.type||'').toUpperCase();if(e.player)label+=' · '+e.player;$('event').textContent=label;$('event').classList.remove('show');void $('event').offsetWidth;$('event').classList.add('show')}
+async function refresh(){try{let r=await fetch(DB+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;let d=await r.json()||{};
+const root=document.documentElement;
+if(d.accent)root.style.setProperty('--accent',d.accent);
+if(d.homeColor)root.style.setProperty('--home',`linear-gradient(100deg,${d.homeColor},${d.homeColor})`);
+if(d.awayColor)root.style.setProperty('--away',`linear-gradient(100deg,${d.awayColor},${d.awayColor})`);
+if(d.homeText) $('home').style.color=d.homeText;
+if(d.awayText) $('away').style.color=d.awayText;
+if(d.customColor)root.style.setProperty('--customfg',d.customColor);
+if(d.style==='solid'){root.style.setProperty('--detail','#071522');root.style.setProperty('--base','#071522')}
+else if(d.style==='light'){root.style.setProperty('--detail','#dce8f4');root.style.setProperty('--base','#dce8f4');$('details').style.color='#102033';$('meta').style.color='#102033'}
+
+$('tournament').textContent=txt(d.tournament,'Football Tournament');
+$('home').textContent=txt(d.home,'HOME');$('away').textContent=txt(d.away,'AWAY');
+$('hs').textContent=Number(d.homeScore)||0;$('as').textContent=Number(d.awayScore)||0;
+$('period').textContent=txt(d.period,'1st Half');$('clock').textContent=fmt(d.elapsed);
+const started=!!d.running;
+$('scoreBar').classList.toggle('pre-match',!started);
+$('vs').textContent='VS';
+$('refereeMain').textContent=txt(d.refereeName,'REFEREE');
+$('ref1').textContent=txt(d.assistantRef1,'—');
+$('ref2').textContent=txt(d.assistantRef2,'—');
+$('fourth').textContent=txt(d.fourthOfficial,'—');
+$('overlay').classList.toggle('referee-mode',!!d.showReferee);
+
+$('tournament').style.display=d.showDetails==='no'?'none':'block';
+let detail=[];if(d.match)detail.push(d.match);if(d.showVenue!=='no'&&d.venue)detail.push(d.venue);if(d.showVenue!=='no'&&d.matchType)detail.push(d.matchType);
+$('details').textContent=detail.join('  •  ');$('details').style.display=d.showDetails==='no'||!detail.length?'none':'block';
+$('meta').textContent='';$('meta').style.display='none';
+$('custom').textContent=d.customText||'';$('custom').style.display=d.showCustomText==='no'||!d.customText?'none':'block';
+const resultActive=!d.showReferee&&d.showResult==='yes'&&String(d.resultText||'').trim().length>0;
+const xiOn=d.showPlayingXI==='yes'&&!d.showReferee&&!resultActive;const subsOn=d.showSubstitutions==='yes'&&!d.showReferee&&!resultActive;
+$('overlay').classList.toggle('lineup-mode',xiOn);$('overlay').classList.toggle('sub-mode',!xiOn&&subsOn);
+$('lineupScreen').style.display=xiOn?'block':'none';$('subScreen').style.display=(!xiOn&&subsOn)?'block':'none';
+$('lineupHomeTitle').textContent=txt(d.home,'HOME')+' • PLAYING XI';$('lineupAwayTitle').textContent=txt(d.away,'AWAY')+' • PLAYING XI';
+const listHTML=a=>(Array.isArray(a)?a:[]).map((n,i)=>'<div>'+String(i+1)+'. '+safe(n)+'</div>').join('')||'<div>Line-up not entered</div>';$('lineupHome').innerHTML=listHTML(d.homeXI);$('lineupAway').innerHTML=listHTML(d.awayXI);
+const subs=Array.isArray(d.substitutions)?d.substitutions:[];$('subList').innerHTML=subs.length?subs.slice().reverse().map(x=>'<div class="sub-item">'+(x.team==='home'?safe(txt(d.home,'HOME')):safe(txt(d.away,'AWAY')))+': '+safe(x.off)+' OFF → '+safe(x.on)+' ON</div>').join(''):'<div>No substitutions recorded</div>';
+const homeResults=Array.isArray(d.homePenaltyResults)?d.homePenaltyResults:[];
+const awayResults=Array.isArray(d.awayPenaltyResults)?d.awayPenaltyResults:[];
+$('homePenName').textContent=txt(d.home,'HOME');
+$('awayPenName').textContent=txt(d.away,'AWAY');
+$('homePenCount').textContent=(Number(d.homePens)||0)+'/'+(Number(d.homeAttempts)||0);
+$('awayPenCount').textContent=(Number(d.awayPens)||0)+'/'+(Number(d.awayAttempts)||0);
+function drawPenaltyDots(target,results,attempts){
+  target.innerHTML='';
+  const total=Math.max(results.length,Number(attempts)||0);
+  for(let i=0;i<total;i++){
+    const dot=document.createElement('span');
+    dot.className='pen-dot '+(results[i]===true?'scored':results[i]===false?'missed':'');
+    dot.title=results[i]===true?'Scored':results[i]===false?'Missed':'Attempt';
+    target.appendChild(dot);
+  }
+  if(!total){const empty=document.createElement('span');empty.className='pen-empty';empty.textContent='No kicks yet';target.appendChild(empty)}
+}
+drawPenaltyDots($('homePenDots'),homeResults,d.homeAttempts);
+drawPenaltyDots($('awayPenDots'),awayResults,d.awayAttempts);
+$('pens').style.display=d.showPenalty==='no'?'none':((String(d.period||'').toLowerCase().includes('penalty')||(Number(d.homeAttempts)||0)+(Number(d.awayAttempts)||0)>0)?'grid':'none');
+
+const homeName=txt(d.home,'HOME'), awayName=txt(d.away,'AWAY');
+const hs=Number(d.homeScore)||0, as=Number(d.awayScore)||0;
+const hp=Number(d.homePens)||0, ap=Number(d.awayPens)||0;
+const homeAttempts=Number(d.homeAttempts)||0, awayAttempts=Number(d.awayAttempts)||0;
+const resultText=String(d.resultText||'').trim();
+let winner='MATCH DRAWN', scoreLine=hs+' - '+as;
+
+// Use the explicit winner saved by the controller when the result button is pressed.
+// Fallback is retained for older Firebase records that do not contain these fields.
+if(d.resultWinnerSide==='home'){
+  winner=txt(d.resultWinnerName,homeName);
+}else if(d.resultWinnerSide==='away'){
+  winner=txt(d.resultWinnerName,awayName);
+}else if(d.resultWinnerSide==='draw'){
+  winner='MATCH DRAWN';
+}else if(hs>as){
+  winner=homeName;
+}else if(as>hs){
+  winner=awayName;
+}else if((homeAttempts+awayAttempts)>0 && hp>ap){
+  winner=homeName; scoreLine+='  •  Penalties '+hp+' - '+ap;
+}else if((homeAttempts+awayAttempts)>0 && ap>hp){
+  winner=awayName; scoreLine+='  •  Penalties '+ap+' - '+hp;
+}else if(homeAttempts+awayAttempts>0){
+  scoreLine+='  •  Penalties '+hp+' - '+ap;
+}
+$('overlay').classList.toggle('result-mode',resultActive);
+$('resultScreen').style.display=resultActive?'block':'none';
+$('resultWinner').textContent=winner;
+$('resultScore').textContent=scoreLine;
+$('resultMessage').textContent=resultText;
+
+showEvent(d.event);
+}catch(e){console.warn('Overlay sync error',e)}}
+refresh();setInterval(refresh,700);
+</script></body></html>
