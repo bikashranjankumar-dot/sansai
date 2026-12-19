@@ -166,6 +166,33 @@ body{display:flex;align-items:flex-end;justify-content:center}
   }
 }
 
+
+/* 3D Team VS full-frame broadcast graphic */
+#overlay.vs-mode{position:fixed;inset:0;width:100%;height:100%;padding:0;display:flex;align-items:center;justify-content:center;transform:none;filter:none;z-index:20}
+#overlay.vs-mode>.tournament,#overlay.vs-mode>.details,#overlay.vs-mode>.bar,#overlay.vs-mode>.lineup-screen,#overlay.vs-mode>.sub-screen,#overlay.vs-mode>.meta,#overlay.vs-mode>.penalties,#overlay.vs-mode>.custom,#overlay.vs-mode>.result-screen,#overlay.vs-mode>.referee-screen{display:none!important}
+#teamVSScreen{display:none;width:100%;height:100%;align-items:center;justify-content:center;padding:4vw 3vw;background:transparent!important;background-image:none!important}
+#overlay.vs-mode #teamVSScreen{display:flex;animation:brkScreenEnter .75s cubic-bezier(.16,1,.3,1) both}
+.vs3d-stage{width:min(96vw,1700px);display:grid;background:transparent!important;background-image:none!important;grid-template-columns:minmax(0,1fr) clamp(70px,12vw,190px) minmax(0,1fr);align-items:center;gap:1.5vw}
+.vs3d-team{text-align:center;min-width:0}.vs3d-team.home,.vs3d-team.away{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important}
+.vs3d-logo{width:clamp(130px,22vw,340px);height:clamp(130px,22vw,340px);margin:0 auto 18px;border-radius:0;display:flex;align-items:center;justify-content:center;overflow:visible;border:0;background:transparent;box-shadow:none;transform:perspective(900px) rotateY(8deg)}
+.vs3d-team.away .vs3d-logo{transform:perspective(900px) rotateY(-8deg);background:transparent}
+.vs3d-logo img{width:100%;height:100%;object-fit:contain;background:transparent;filter:drop-shadow(0 12px 7px #000b) drop-shadow(0 0 14px color-mix(in srgb,var(--vs-color,#19baff) 55%,transparent))}
+.vs3d-placeholder{font-size:clamp(65px,10vw,150px);filter:drop-shadow(0 8px 8px #000);background:transparent}
+.vs3d-name{font-size:clamp(25px,4.2vw,68px);font-weight:1000;letter-spacing:.035em;color:#fff;text-transform:uppercase;line-height:1.05;text-shadow:0 3px 0 #000,0 7px 0 #000b,0 12px 22px #000;overflow-wrap:anywhere}
+.vs3d-sub{margin-top:10px;font-size:clamp(11px,1.4vw,22px);font-weight:900;letter-spacing:.22em;color:#e5f1ff;text-shadow:0 2px 6px #000}
+.vs3d-shadow{width:72%;height:18px;margin:18px auto 0;border-radius:50%;background:#000c;filter:blur(12px)}
+.vs3d-center{display:flex;align-items:center;justify-content:center}
+.vs3d-mark{font-size:clamp(48px,8vw,125px);font-weight:1000;font-style:italic;color:#ffe27b;text-shadow:0 3px 0 #a34c0a,0 7px 0 #4b2008,0 0 26px #ff762c,0 12px 22px #000;transform:skew(-9deg);-webkit-text-stroke:1px #fff4}
+@media(max-width:600px){.vs3d-stage{grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr);gap:3px}.vs3d-logo{width:25vw;height:25vw;border-width:3px;border-radius:12px;margin-bottom:10px}.vs3d-name{font-size:clamp(15px,4vw,24px)}.vs3d-mark{font-size:clamp(28px,8vw,48px)}.vs3d-sub{font-size:9px;letter-spacing:.08em}.vs3d-shadow{height:9px;margin-top:8px}}
+
+
+#overlay.custom-bar-mode{position:fixed;inset:0;width:100%;height:100%;padding:0;display:flex;align-items:flex-end;justify-content:center;transform:none;filter:none;z-index:30;background:transparent!important}
+#overlay.custom-bar-mode>.tournament,#overlay.custom-bar-mode>.details,#overlay.custom-bar-mode>.bar,#overlay.custom-bar-mode>.lineup-screen,#overlay.custom-bar-mode>.sub-screen,#overlay.custom-bar-mode>.meta,#overlay.custom-bar-mode>.penalties,#overlay.custom-bar-mode>.custom,#overlay.custom-bar-mode>.result-screen,#overlay.custom-bar-mode>.referee-screen,#overlay.custom-bar-mode>#teamVSScreen{display:none!important}
+#customBarScreen{display:none;position:absolute;left:0;right:0;bottom:2.5%;width:100%;padding:0 6vw;background:transparent;pointer-events:none}
+#overlay.custom-bar-mode #customBarScreen{display:block;animation:brkScreenEnter .55s cubic-bezier(.16,1,.3,1) both}
+.custom-bar-inner{width:100%;min-height:clamp(34px,4vw,64px);display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.3vw,18px);padding:6px clamp(12px,2vw,30px);background:linear-gradient(90deg,transparent,rgba(4,12,25,.86) 12%,rgba(4,12,25,.86) 88%,transparent);border-top:2px solid rgba(255,211,91,.95);border-bottom:2px solid rgba(255,211,91,.95);box-shadow:0 10px 26px rgba(0,0,0,.24)}
+#customBarText{max-width:100%;color:#fff;font-size:clamp(18px,2.8vw,42px);font-weight:1000;letter-spacing:.035em;text-align:center;text-transform:uppercase;overflow-wrap:anywhere;text-shadow:0 2px 0 #9b5b12,0 5px 0 #542d08,0 9px 18px rgba(0,0,0,.95),0 0 20px rgba(255,205,83,.35)}
+.custom-bar-accent{width:clamp(16px,2.8vw,40px);height:3px;flex:0 0 auto;border-radius:5px;background:linear-gradient(90deg,#fff0b0,#e6a52c,#fff0b0);box-shadow:0 0 12px #ffc94d}
 </style></head><body>
 <div class="live"><i></i>LIVE</div>
 <div id="overlay"><div class="tournament" id="tournament"></div><div class="details" id="details"></div>
@@ -192,6 +219,12 @@ body{display:flex;align-items:flex-end;justify-content:center}
 <div class="referee-person"><div class="referee-role">ASSISTANT REFEREE 2</div><div class="referee-name" id="ref2">—</div></div>
 <div class="referee-person"><div class="referee-role">FOURTH OFFICIAL</div><div class="referee-name" id="fourth">—</div></div>
 </div></div>
+<div id="teamVSScreen" aria-label="Team versus presentation"><div class="vs3d-stage">
+<div class="vs3d-team home"><div class="vs3d-logo" id="vs3dHomeFrame"><span class="vs3d-placeholder" id="vs3dHomePlaceholder">⚽</span><img id="vs3dHomeImg" alt="Home team logo" hidden></div><div class="vs3d-name" id="vs3dHomeName">HOME</div><div class="vs3d-sub" id="vs3dHomeSub">FOOTBALL MATCH</div><div class="vs3d-shadow"></div></div>
+<div class="vs3d-center"><div class="vs3d-mark">VS</div></div>
+<div class="vs3d-team away"><div class="vs3d-logo" id="vs3dAwayFrame"><span class="vs3d-placeholder" id="vs3dAwayPlaceholder">⚽</span><img id="vs3dAwayImg" alt="Away team logo" hidden></div><div class="vs3d-name" id="vs3dAwayName">AWAY</div><div class="vs3d-sub" id="vs3dAwaySub">FOOTBALL MATCH</div><div class="vs3d-shadow"></div></div>
+</div></div>
+<div id="customBarScreen" aria-label="Custom lower third text"><div class="custom-bar-inner"><span class="custom-bar-accent"></span><div id="customBarText">BRKLIVE19 LIVE</div><span class="custom-bar-accent"></span></div></div>
 </div>
 <div class="event" id="event"></div>
 <script>
@@ -200,8 +233,71 @@ const $=id=>document.getElementById(id);let lastEvent='';
 function safe(v){return String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]))}
 function txt(v,fallback=''){ return v===undefined||v===null||v===''?fallback:String(v)}
 function fmt(v){v=Math.max(0,Number(v)||0);return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0')}
+
+// Remove a flat/near-flat backdrop from uploaded team photos.
+// Flood-fill starts at image edges, so similarly coloured details inside the player are preserved.
+const transparentPhotoCache=new Map();
+function removeFlatPhotoBackground(src){
+ // Preserve existing alpha, and also remove an opaque black matte if an older
+ // JPEG/base64 photo is still stored in Firebase. Only edge-connected black is removed.
+ if(transparentPhotoCache.has(src))return Promise.resolve(transparentPhotoCache.get(src));
+ return new Promise(resolve=>{
+  const im=new Image();
+  im.onload=()=>{
+   try{
+    const c=document.createElement('canvas'),w=im.naturalWidth,h=im.naturalHeight;
+    c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(im,0,0,w,h);
+    const frame=ctx.getImageData(0,0,w,h),a=frame.data;
+    const seen=new Uint8Array(w*h),q=new Int32Array(w*h);let head=0,tail=0;
+    const blackDist=i=>{const k=i*4;return Math.max(a[k],a[k+1],a[k+2])};
+    const add=i=>{if(i<0||i>=w*h||seen[i])return;seen[i]=1;if(blackDist(i)<78)q[tail++]=i};
+    for(let x=0;x<w;x++){add(x);add((h-1)*w+x)}
+    for(let y=0;y<h;y++){add(y*w);add(y*w+w-1)}
+    while(head<tail){
+     const i=q[head++],k=i*4,d=blackDist(i);
+     a[k+3]=d<38?0:Math.min(a[k+3],Math.round((d-38)/40*255));
+     const x=i%w,y=(i/w)|0;
+     if(x)add(i-1);if(x<w-1)add(i+1);if(y)add(i-w);if(y<h-1)add(i+w);
+    }
+    ctx.putImageData(frame,0,0);
+    const result=c.toDataURL('image/png');transparentPhotoCache.set(src,result);resolve(result);
+   }catch(e){resolve(src)}
+  };
+  im.onerror=()=>resolve(src);im.src=src;
+ });
+}
+function renderTeamVS(d){
+ const v=d.vsGraphic||{},on=v.enabled===true;
+ $('overlay').classList.toggle('vs-mode',on);
+ if(!on)return;
+ $('vs3dHomeName').textContent=txt(v.homeName,d.home||'HOME');
+ $('vs3dAwayName').textContent=txt(v.awayName,d.away||'AWAY');
+ $('vs3dHomeSub').textContent=txt(v.subtitle,'FOOTBALL MATCH');
+ $('vs3dAwaySub').textContent=txt(v.subtitle,'FOOTBALL MATCH');
+ $('vs3dHomeFrame').style.setProperty('--vs-color',v.homeColor||'#1599ef');
+ $('vs3dAwayFrame').style.setProperty('--vs-color',v.awayColor||'#ed414b');
+ [['home','vs3dHomeImg','vs3dHomePlaceholder'],['away','vs3dAwayImg','vs3dAwayPlaceholder']].forEach(([side,imgId,phId])=>{
+   const src=v[side+'Photo']||'';
+   if(src){
+     $(imgId).hidden=false;$(phId).hidden=true;
+     if($(imgId).dataset.originalSrc!==src){
+       $(imgId).dataset.originalSrc=src;
+       removeFlatPhotoBackground(src).then(cleaned=>{
+         if($(imgId).dataset.originalSrc===src)$(imgId).src=cleaned;
+       });
+     }
+   }else{$(imgId).removeAttribute('src');delete $(imgId).dataset.originalSrc;$(imgId).hidden=true;$(phId).hidden=false}
+ });
+ $('event').classList.remove('show');
+ $('event').style.display=on?'none':'';
+}
+
 function showEvent(e){if(!e||!e.stamp||String(e.stamp)===lastEvent)return;lastEvent=String(e.stamp);let names={'goal':'GOAL!','yellow':'YELLOW CARD','red':'RED CARD','penalty-goal':'PENALTY SCORED!','penalty-miss':'PENALTY MISSED'};let label=names[e.type]||String(e.type||'').toUpperCase();if(e.player)label+=' · '+e.player;$('event').textContent=label;$('event').classList.remove('show');void $('event').offsetWidth;$('event').classList.add('show')}
-async function refresh(){try{let r=await fetch(DB+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;let d=await r.json()||{};
+async function refresh(){try{let r=await fetch(DB+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;let d=await r.json()||{};renderTeamVS(d);
+const customBarOn=d.customBarEnabled===true && String(d.customText||'').trim().length>0;
+$('overlay').classList.toggle('custom-bar-mode',customBarOn);
+if(customBarOn){$('overlay').classList.remove('vs-mode');$('customBarText').textContent=String(d.customText).trim();}
 const root=document.documentElement;
 if(d.accent)root.style.setProperty('--accent',d.accent);
 if(d.homeColor)root.style.setProperty('--home',`linear-gradient(100deg,${d.homeColor},${d.homeColor})`);
