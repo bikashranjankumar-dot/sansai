@@ -193,6 +193,72 @@ body{display:flex;align-items:flex-end;justify-content:center}
 .custom-bar-inner{width:100%;min-height:clamp(34px,4vw,64px);display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.3vw,18px);padding:6px clamp(12px,2vw,30px);background:linear-gradient(90deg,transparent,rgba(4,12,25,.86) 12%,rgba(4,12,25,.86) 88%,transparent);border-top:2px solid rgba(255,211,91,.95);border-bottom:2px solid rgba(255,211,91,.95);box-shadow:0 10px 26px rgba(0,0,0,.24)}
 #customBarText{max-width:100%;color:#fff;font-size:clamp(18px,2.8vw,42px);font-weight:1000;letter-spacing:.035em;text-align:center;text-transform:uppercase;overflow-wrap:anywhere;text-shadow:0 2px 0 #9b5b12,0 5px 0 #542d08,0 9px 18px rgba(0,0,0,.95),0 0 20px rgba(255,205,83,.35)}
 .custom-bar-accent{width:clamp(16px,2.8vw,40px);height:3px;flex:0 0 auto;border-radius:5px;background:linear-gradient(90deg,#fff0b0,#e6a52c,#fff0b0);box-shadow:0 0 12px #ffc94d}
+
+/* BRKLIVE19 broadcast motion pack: animate every display panel */
+@keyframes brkPanelIn{
+  0%{opacity:0;transform:translateY(38px) scale(.94);filter:blur(5px)}
+  65%{opacity:1;transform:translateY(-4px) scale(1.01);filter:blur(0)}
+  100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+@keyframes brkSideLeft{0%{opacity:0;transform:translateX(-55px) rotateY(16deg)}100%{opacity:1;transform:translateX(0) rotateY(0)}}
+@keyframes brkSideRight{0%{opacity:0;transform:translateX(55px) rotateY(-16deg)}100%{opacity:1;transform:translateX(0) rotateY(0)}}
+@keyframes brkGoldFlash{0%{text-shadow:0 0 0 transparent}45%{text-shadow:0 0 24px #ffd66d,0 0 42px #ff9c2b}100%{text-shadow:0 3px 0 #9b5b12,0 5px 0 #542d08,0 9px 18px #000}}
+@keyframes brkSoftFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes brkTextShine{0%{background-position:180% 0}100%{background-position:-180% 0}}
+@keyframes brkBarReveal{0%{opacity:0;transform:translateY(65px) scaleX(.88)}70%{opacity:1;transform:translateY(-4px) scaleX(1.01)}100%{opacity:1;transform:translateY(0) scaleX(1)}}
+@keyframes brkPulseGlow{0%,100%{filter:drop-shadow(0 0 4px #ffd45a66)}50%{filter:drop-shadow(0 0 15px #ffd45acc)}}
+
+/* Main scoreboard and all information screens */
+#overlay>.tournament,#overlay>.details,#overlay>.bar,#overlay>.meta,
+#overlay>.penalties,#overlay>.custom,#overlay>.result-screen,
+#overlay>.referee-screen,#overlay>.lineup-screen,#overlay>.sub-screen{
+  animation:brkPanelIn .7s cubic-bezier(.16,1,.3,1) both;
+}
+#overlay.lineup-mode .lineup-screen,#overlay.sub-mode .sub-screen,
+#overlay.referee-mode .referee-screen,#overlay.result-mode .result-screen{
+  animation:brkPanelIn .85s cubic-bezier(.16,1,.3,1) both,brkAccentSweep 1.2s ease-out both;
+}
+#scoreBar .team.home{animation:brkSideLeft .75s cubic-bezier(.16,1,.3,1) both}
+#scoreBar .team.away{animation:brkSideRight .75s cubic-bezier(.16,1,.3,1) both}
+#scoreBar .score,#scoreBar .mid{animation:brkPanelIn .8s ease both}
+.lineup-team:first-child{animation:brkSideLeft .8s ease both}
+.lineup-team:last-child{animation:brkSideRight .8s ease both}
+.sub-item,.referee-person,.result-winner{animation:brkPanelIn .65s ease both}
+.event.show{animation:pop 1.8s ease both}
+
+/* Team-versus: players slide in, float subtly, and VS flashes gold */
+#overlay.vs-mode #teamVSScreen{animation:brkPanelIn .8s cubic-bezier(.16,1,.3,1) both}
+#overlay.vs-mode .vs3d-team:first-child{animation:brkSideLeft .85s cubic-bezier(.16,1,.3,1) both}
+#overlay.vs-mode .vs3d-team:last-child{animation:brkSideRight .85s cubic-bezier(.16,1,.3,1) both}
+#overlay.vs-mode .vs3d-logo img{animation:brkSoftFloat 3.8s ease-in-out .9s infinite}
+#overlay.vs-mode .vs3d-name{animation:brkGoldFlash 1.2s ease-out .5s both}
+#overlay.vs-mode .vs3d-mark{animation:brkPanelIn .7s ease .25s both,brkPulseGlow 2.8s ease-in-out 1s infinite}
+
+/* Custom lower third rises from the bottom; text gets a brief metallic shine */
+#overlay.custom-bar-mode #customBarScreen{animation:brkBarReveal .75s cubic-bezier(.16,1,.3,1) both}
+#overlay.custom-bar-mode .custom-bar-inner{animation:brkPulseGlow 3s ease-in-out .8s infinite}
+#overlay.custom-bar-mode #customBarText{background:linear-gradient(100deg,#fff 20%,#ffe49b 42%,#fff 55%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brkTextShine 3.2s ease-in-out .5s 1,brkGoldFlash 1s ease-out both}
+
+/* Penalty lights and score/result callouts */
+.pen-dot,.penalty-dot,.pen-count{animation:brkPulseGlow 2.2s ease-in-out infinite}
+.result-winner{animation:brkPanelIn .8s ease both,brkPulseGlow 2.5s ease-in-out 1s infinite}
+
+/* Reduced motion preference */
+@media(prefers-reduced-motion:reduce){
+ #overlay>.tournament,#overlay>.details,#overlay>.bar,#overlay>.meta,#overlay>.penalties,
+ #overlay>.custom,#overlay>.result-screen,#overlay>.referee-screen,#overlay>.lineup-screen,
+ #overlay>.sub-screen,#overlay.lineup-mode .lineup-screen,#overlay.sub-mode .sub-screen,
+ #overlay.referee-mode .referee-screen,#overlay.result-mode .result-screen,
+ #scoreBar .team.home,#scoreBar .team.away,#scoreBar .score,#scoreBar .mid,
+ .lineup-team,.sub-item,.referee-person,.result-winner,.event.show,
+ #overlay.vs-mode #teamVSScreen,#overlay.vs-mode .vs3d-team,
+ #overlay.vs-mode .vs3d-logo img,#overlay.vs-mode .vs3d-name,
+ #overlay.vs-mode .vs3d-mark,#overlay.custom-bar-mode #customBarScreen,
+ #overlay.custom-bar-mode .custom-bar-inner,#overlay.custom-bar-mode #customBarText{
+  animation:none!important;transition:none!important
+ }
+}
+
 </style></head><body>
 <div class="live"><i></i>LIVE</div>
 <div id="overlay"><div class="tournament" id="tournament"></div><div class="details" id="details"></div>
