@@ -14,7 +14,7 @@ body{display:flex;align-items:flex-end;justify-content:center}
 .home{background:var(--home)}.away{background:var(--away)}
 .score{display:flex;align-items:center;justify-content:center;background:var(--scorebg);color:var(--scorefg);font-size:clamp(21px,3vw,50px);font-weight:1000}
 .mid{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--mid);color:#fff;border-left:1px solid var(--accent);border-right:1px solid var(--accent);padding:3px}
-.period{font-size:clamp(9px,1vw,16px);font-weight:900;text-align:center}.clock{font-size:clamp(14px,1.65vw,26px);font-weight:1000;font-variant-numeric:tabular-nums}
+.period{display:block!important;font-size:clamp(8px,.85vw,13px);line-height:1.05;font-weight:1000;text-align:center;white-space:nowrap;color:#fff;letter-spacing:.03em}.period-strip{display:none!important}.clock{font-size:clamp(14px,1.65vw,26px);line-height:1.05;font-weight:1000;font-variant-numeric:tabular-nums}
 .meta{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;background:var(--detail);color:#fff;padding:2px 7px;font-size:clamp(9px,.95vw,15px);font-weight:800}
 .custom{display:none;text-align:center;background:var(--custombg);color:var(--customfg);font-weight:900;font-size:clamp(10px,1vw,16px);padding:2px 7px}
 .result{display:none;text-align:center;background:var(--resultbg);color:#fff;font-weight:1000;font-size:clamp(13px,1.5vw,24px);padding:5px 8px;border:2px solid var(--accent);border-top:0}
@@ -262,7 +262,7 @@ body{display:flex;align-items:flex-end;justify-content:center}
 </style></head><body>
 <div class="live"><i></i>LIVE</div>
 <div id="overlay"><div class="tournament" id="tournament"></div><div class="details" id="details"></div>
-<div class="bar pre-match" id="scoreBar"><div class="team home" id="home"></div><div class="vs" id="vs">VS</div><div class="score" id="hs">0</div><div class="mid"><div class="period" id="period">1st Half</div><div class="clock" id="clock">00:00</div></div><div class="score" id="as">0</div><div class="team away" id="away"></div></div>
+<div class="period-strip" id="periodLabel">1st Half</div><div class="bar pre-match" id="scoreBar"><div class="team home" id="home"></div><div class="vs" id="vs">VS</div><div class="score" id="hs">0</div><div class="mid"><div class="period" id="period">1st Half</div><div class="clock" id="clock">00:00</div></div><div class="score" id="as">0</div><div class="team away" id="away"></div></div>
 <div class="lineup-screen" id="lineupScreen">
 <div class="lineup-title">OFFICIAL PLAYING XI</div>
 <div class="lineup-grid">
@@ -295,10 +295,10 @@ body{display:flex;align-items:flex-end;justify-content:center}
 <div class="event" id="event"></div>
 <script>
 const DB='https://sansai-5730f-default-rtdb.asia-southeast1.firebasedatabase.app/brklive19/football/live.json';
-const $=id=>document.getElementById(id);let lastEvent='';
+const $=id=>document.getElementById(id);let lastEvent='',refreshBusy=false,lastGoodSync=0;
 function safe(v){return String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]))}
 function txt(v,fallback=''){ return v===undefined||v===null||v===''?fallback:String(v)}
-function fmt(v){v=Math.max(0,Number(v)||0);return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0')}
+function fmt(value){const totalSeconds=Math.max(0,Math.floor(Number(value)||0));const minutes=Math.floor(totalSeconds/60);const seconds=totalSeconds%60;return String(minutes).padStart(2,'0')+':'+String(seconds).padStart(2,'0')}
 
 // Remove a flat/near-flat backdrop from uploaded team photos.
 // Flood-fill starts at image edges, so similarly coloured details inside the player are preserved.
@@ -360,16 +360,58 @@ function renderTeamVS(d){
 }
 
 function showEvent(e){if(!e||!e.stamp||String(e.stamp)===lastEvent)return;lastEvent=String(e.stamp);let names={'goal':'GOAL!','yellow':'YELLOW CARD','red':'RED CARD','penalty-goal':'PENALTY SCORED!','penalty-miss':'PENALTY MISSED'};let label=names[e.type]||String(e.type||'').toUpperCase();if(e.player)label+=' · '+e.player;$('event').textContent=label;$('event').classList.remove('show');void $('event').offsetWidth;$('event').classList.add('show')}
-async function refresh(){try{let r=await fetch(DB+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;let d=await r.json()||{};renderTeamVS(d);
-const customBarOn=d.customBarEnabled===true && String(d.customText||'').trim().length>0;
-$('overlay').classList.toggle('custom-bar-mode',customBarOn);
-if(customBarOn){$('overlay').classList.remove('vs-mode');$('customBarText').textContent=String(d.customText).trim();}
+async function refresh(){
+ if(refreshBusy)return;
+ refreshBusy=true;
+ try{
+ const controller=new AbortController();
+ const fetchTimeout=setTimeout(()=>controller.abort(),5000);
+ let r;
+ try{
+  r=await fetch(DB+'?t='+Date.now(),{cache:'no-store',headers:{'Cache-Control':'no-cache'},signal:controller.signal});
+ }finally{clearTimeout(fetchTimeout)}
+ if(!r.ok)throw new Error('HTTP '+r.status);
+ let d=await r.json()||{};lastGoodSync=Date.now();
+// One authoritative screen selector prevents stale Firebase flags from
+// keeping an older graphic visible after another button is pressed.
+const legacyMode = d.customBarEnabled ? 'custom' :
+  d.vsGraphic?.enabled ? 'vs' :
+  d.showReferee ? 'referee' :
+  (d.showResult==='yes' && String(d.resultText||'').trim()) ? 'result' :
+  d.showPlayingXI==='yes' ? 'lineup' :
+  d.showSubstitutions==='yes' ? 'subs' : 'scoreboard';
+const screenMode = ['scoreboard','custom','vs','referee','result','lineup','subs'].includes(d.screenMode)
+  ? d.screenMode : legacyMode;
+const customBarOn=screenMode==='custom' && String(d.customText||'').trim().length>0;
+const vsOn=screenMode==='vs' && d.vsGraphic?.enabled===true;
+const refereeOn=screenMode==='referee' && !!d.showReferee;
+const resultActive=screenMode==='result' && d.showResult==='yes' && String(d.resultText||'').trim().length>0;
+const xiOn=screenMode==='lineup' && d.showPlayingXI==='yes';
+const subsOn=screenMode==='subs' && d.showSubstitutions==='yes';
+const overlay=$('overlay');
+overlay.classList.toggle('custom-bar-mode',customBarOn);
+overlay.classList.toggle('vs-mode',vsOn);
+overlay.classList.toggle('referee-mode',refereeOn);
+overlay.classList.toggle('result-mode',resultActive);
+overlay.classList.toggle('lineup-mode',xiOn);
+overlay.classList.toggle('sub-mode',subsOn);
+renderTeamVS({...d,vsGraphic:{...(d.vsGraphic||{}),enabled:vsOn}});
+if(customBarOn)$('customBarText').textContent=String(d.customText).trim();
 const root=document.documentElement;
 if(d.accent)root.style.setProperty('--accent',d.accent);
-if(d.homeColor)root.style.setProperty('--home',`linear-gradient(100deg,${d.homeColor},${d.homeColor})`);
-if(d.awayColor)root.style.setProperty('--away',`linear-gradient(100deg,${d.awayColor},${d.awayColor})`);
-if(d.homeText) $('home').style.color=d.homeText;
-if(d.awayText) $('away').style.color=d.awayText;
+const validColour=value=>/^#[0-9a-f]{6}$/i.test(String(value||''));
+if(validColour(d.homeColor)){
+ root.style.setProperty('--home',d.homeColor);
+ $('home').style.setProperty('background',d.homeColor,'important');
+ $('home').style.setProperty('background-image','none','important');
+}
+if(validColour(d.awayColor)){
+ root.style.setProperty('--away',d.awayColor);
+ $('away').style.setProperty('background',d.awayColor,'important');
+ $('away').style.setProperty('background-image','none','important');
+}
+if(d.homeText)$('home').style.color=d.homeText;
+if(d.awayText)$('away').style.color=d.awayText;
 if(d.customColor)root.style.setProperty('--customfg',d.customColor);
 if(d.style==='solid'){root.style.setProperty('--detail','#071522');root.style.setProperty('--base','#071522')}
 else if(d.style==='light'){root.style.setProperty('--detail','#dce8f4');root.style.setProperty('--base','#dce8f4');$('details').style.color='#102033';$('meta').style.color='#102033'}
@@ -377,7 +419,12 @@ else if(d.style==='light'){root.style.setProperty('--detail','#dce8f4');root.sty
 $('tournament').textContent=txt(d.tournament,'Football Tournament');
 $('home').textContent=txt(d.home,'HOME');$('away').textContent=txt(d.away,'AWAY');
 $('hs').textContent=Number(d.homeScore)||0;$('as').textContent=Number(d.awayScore)||0;
-$('period').textContent=txt(d.period,'1st Half');$('clock').textContent=fmt(d.elapsed);
+const periodText=txt(d.period,'1st Half');
+$('period').textContent=periodText;$('periodLabel').textContent=periodText;
+const clockBase=Math.max(0,Number(d.clockBaseElapsed??d.elapsed)||0);
+const clockStarted=Number(d.clockStartedAt)||0;
+const liveElapsed=d.running&&clockStarted?clockBase+Math.max(0,Math.floor((Date.now()-clockStarted)/1000)):Math.max(0,Number(d.elapsed)||0);
+$('clock').textContent=fmt(liveElapsed);
 const started=!!d.running;
 $('scoreBar').classList.toggle('pre-match',!started);
 $('vs').textContent='VS';
@@ -385,17 +432,13 @@ $('refereeMain').textContent=txt(d.refereeName,'REFEREE');
 $('ref1').textContent=txt(d.assistantRef1,'—');
 $('ref2').textContent=txt(d.assistantRef2,'—');
 $('fourth').textContent=txt(d.fourthOfficial,'—');
-$('overlay').classList.toggle('referee-mode',!!d.showReferee);
 
 $('tournament').style.display=d.showDetails==='no'?'none':'block';
 let detail=[];if(d.match)detail.push(d.match);if(d.showVenue!=='no'&&d.venue)detail.push(d.venue);if(d.showVenue!=='no'&&d.matchType)detail.push(d.matchType);
 $('details').textContent=detail.join('  •  ');$('details').style.display=d.showDetails==='no'||!detail.length?'none':'block';
 $('meta').textContent='';$('meta').style.display='none';
 $('custom').textContent=d.customText||'';$('custom').style.display=d.showCustomText==='no'||!d.customText?'none':'block';
-const resultActive=!d.showReferee&&d.showResult==='yes'&&String(d.resultText||'').trim().length>0;
-const xiOn=d.showPlayingXI==='yes'&&!d.showReferee&&!resultActive;const subsOn=d.showSubstitutions==='yes'&&!d.showReferee&&!resultActive;
-$('overlay').classList.toggle('lineup-mode',xiOn);$('overlay').classList.toggle('sub-mode',!xiOn&&subsOn);
-$('lineupScreen').style.display=xiOn?'block':'none';$('subScreen').style.display=(!xiOn&&subsOn)?'block':'none';
+$('lineupScreen').style.display=xiOn?'block':'none';$('subScreen').style.display=subsOn?'block':'none';
 $('lineupHomeTitle').textContent=txt(d.home,'HOME')+' • PLAYING XI';$('lineupAwayTitle').textContent=txt(d.away,'AWAY')+' • PLAYING XI';
 const listHTML=a=>(Array.isArray(a)?a:[]).map((n,i)=>'<div>'+String(i+1)+'. '+safe(n)+'</div>').join('')||'<div>Line-up not entered</div>';$('lineupHome').innerHTML=listHTML(d.homeXI);$('lineupAway').innerHTML=listHTML(d.awayXI);
 const subs=Array.isArray(d.substitutions)?d.substitutions:[];$('subList').innerHTML=subs.length?subs.slice().reverse().map(x=>'<div class="sub-item">'+(x.team==='home'?safe(txt(d.home,'HOME')):safe(txt(d.away,'AWAY')))+': '+safe(x.off)+' OFF → '+safe(x.on)+' ON</div>').join(''):'<div>No substitutions recorded</div>';
@@ -452,7 +495,9 @@ $('resultWinner').textContent=winner;
 $('resultScore').textContent=scoreLine;
 $('resultMessage').textContent=resultText;
 
-showEvent(d.event);
-}catch(e){console.warn('Overlay sync error',e)}}
+if(!customBarOn&&!vsOn&&!refereeOn&&!resultActive&&!xiOn&&!subsOn)showEvent(d.event);else $('event').classList.remove('show');
+}catch(e){console.warn('Overlay sync error',e)}
+ finally{refreshBusy=false}
+}
 refresh();setInterval(refresh,700);
 </script></body></html>
