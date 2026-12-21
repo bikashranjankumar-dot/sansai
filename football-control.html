@@ -1,76 +1,316 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BRKLIVE19 Football Controller</title>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>BRKLIVE19 Football Controller</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#edf4ff;font:15px Arial,sans-serif}header{padding:18px 22px;background:#111e31;border-bottom:1px solid #2b3c55;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-weight:900;letter-spacing:1.5px;color:#5bdcff}.wrap{max-width:1200px;margin:auto;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}section{background:#142238;border:1px solid #2b405d;border-radius:15px;padding:18px}h2{font-size:17px;margin:0 0 15px;color:#72ddff}label{display:block;font-size:12px;color:#b9c8dc;margin:11px 0 5px}input,select{width:100%;background:#0b1728;color:#fff;border:1px solid #3a506e;border-radius:8px;padding:10px;font:inherit}input[type=color]{height:42px;padding:4px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{border:0;border-radius:8px;padding:11px 14px;font-weight:700;cursor:pointer;color:#07111e;background:#5bdcff;margin:5px 4px 0 0}button.secondary{background:#2d405b;color:#edf4ff}button.good{background:#35d49a}button.warn{background:#ffcf55}button.danger{background:#ff596b;color:#fff}.actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.score{font-size:28px;font-weight:900;text-align:center;margin:8px 0}.muted{color:#9fb0c7;font-size:12px}.linkbox{word-break:break-all;background:#0a1525;padding:10px;border-radius:8px;margin-top:8px;color:#bcecff}.status{display:inline-block;padding:5px 9px;border-radius:20px;background:#14543f;font-size:12px}@media(max-width:520px){.wrap{padding:10px}header{padding:14px}}
 
 /* 3D team-versus overlay preview */
 .vs-preview-section{grid-column:1/-1}.vs-editor{display:grid;grid-template-columns:minmax(250px,340px) minmax(320px,1fr);gap:16px;align-items:start}.vs-controls{display:grid;gap:8px}.vs-stage{min-height:260px;display:grid;grid-template-columns:1fr 90px 1fr;align-items:center;gap:8px;padding:22px 12px;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at center,#243a59 0%,#101a2a 55%,#080e18 100%);border:1px solid #47617e}.vs-team{text-align:center;min-width:0}.vs-logo{width:clamp(90px,15vw,170px);height:clamp(90px,15vw,170px);margin:0 auto 8px;border-radius:0;display:flex;align-items:center;justify-content:center;overflow:visible;background:transparent;border:0;box-shadow:none;transform:perspective(500px) rotateY(7deg)}.vs-team.away .vs-logo{transform:perspective(500px) rotateY(-7deg);background:transparent}.vs-logo img{width:100%;height:100%;object-fit:contain}.vs-placeholder{font-size:52px;filter:drop-shadow(0 5px 5px #000)}.vs-team-name{font-size:clamp(18px,3vw,30px);font-weight:1000;letter-spacing:1px;color:#fff;text-shadow:0 3px 0 #000,0 6px 12px #000;overflow-wrap:anywhere}.vs-team-sub{font-size:11px;letter-spacing:2px;color:#c9d9eb;margin-top:3px}.vs-middle{display:flex;align-items:center;justify-content:center}.vs-mark{font-size:clamp(34px,6vw,66px);font-weight:1000;font-style:italic;color:#ffdf65;text-shadow:0 3px 0 #8c3d08,0 7px 0 #411b08,0 0 22px #ff5b25;transform:skew(-8deg);padding:10px}.vs-shadow{width:75%;height:12px;border-radius:50%;background:#000b;filter:blur(8px);margin:10px auto 0}.vs-preview-note{margin-top:10px;color:#a9bdd4;font-size:12px}@media(max-width:760px){.vs-editor{grid-template-columns:1fr}.vs-stage{grid-template-columns:1fr 48px 1fr;padding:15px 6px}.vs-logo{width:90px;height:90px}.vs-team-name{font-size:17px}}
 
+
+/* Compact one-screen controller layout */
+html{min-height:100%;scroll-behavior:smooth}
+body{font-size:12px;line-height:1.22;overflow-x:hidden}
+header{padding:8px 14px;gap:8px}
+.brand{font-size:15px;letter-spacing:1px}
+.wrap{width:100%;max-width:1920px;margin:0 auto;padding:8px;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:start}
+.wrap>section{min-width:0;padding:10px;border-radius:10px}
+h2{font-size:13px;margin:0 0 8px}
+label{font-size:10px;margin:6px 0 3px}
+input,select{min-width:0;padding:6px 7px;font-size:12px;border-radius:6px}
+input[type=color]{height:30px;padding:2px}
+textarea{min-height:72px!important;height:72px;padding:6px!important;font-size:11px!important}
+.row{gap:6px}
+button{font-size:10px;padding:7px 8px;margin:3px 2px 0 0;border-radius:6px}
+.actions{gap:3px;margin-top:6px}
+.score{font-size:20px;margin:5px 0}
+.muted{font-size:10px;line-height:1.25}
+.linkbox{font-size:10px;padding:6px;margin-top:5px}
+.status{font-size:10px;padding:4px 7px}
+.vs-preview-section{grid-column:1/-1}
+.vs-editor{grid-template-columns:minmax(190px,250px) minmax(0,1fr);gap:10px}
+.vs-stage{min-height:150px;padding:10px 8px;grid-template-columns:1fr 55px 1fr}
+.vs-logo{width:76px;height:76px;margin-bottom:4px}
+.vs-mark{font-size:36px;padding:4px}
+.vs-team-name{font-size:clamp(14px,1.5vw,22px)}
+.vs-team-sub{font-size:9px;letter-spacing:1px}
+.vs-preview-note{font-size:10px;margin-top:5px}
+hr{margin:8px 0!important}
+@media(max-width:1200px){
+ .wrap{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:800px){
+ .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .vs-editor{grid-template-columns:1fr}
+}
+@media(max-width:520px){
+ .wrap{grid-template-columns:1fr;padding:6px}
+ header{padding:8px}
+ .vs-stage{grid-template-columns:1fr 38px 1fr}
+ .vs-logo{width:65px;height:65px}
+}
+@media(min-width:1500px) and (min-height:850px){
+ .wrap{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+
+/* Dense dashboard: use the previously empty horizontal space and keep controls above the fold */
+@media (min-width:1300px){
+  body{font-size:10px}
+  header{padding:6px 12px;min-height:42px}
+  .wrap{max-width:none;width:100%;padding:6px;gap:6px;grid-template-columns:repeat(5,minmax(0,1fr));align-content:start}
+  .wrap>section{padding:7px;min-width:0}
+  .wrap>section.vs-preview-section{grid-column:span 2}
+  h2{font-size:12px;margin-bottom:5px}
+  label{font-size:9px;margin:4px 0 2px}
+  input,select{padding:4px 6px;font-size:10px;min-height:25px}
+  input[type=color]{height:25px;min-height:25px}
+  button{font-size:9px;padding:5px 6px;margin:2px 1px 0 0;line-height:1.15}
+  .actions{gap:2px;margin-top:4px}
+  .score{font-size:17px;margin:3px 0}
+  .muted{font-size:9px;line-height:1.15}
+  .linkbox{font-size:9px;padding:5px;margin-top:3px}
+  .row{gap:4px}
+  textarea{height:54px!important;min-height:54px!important;padding:5px!important;font-size:9px!important}
+  .vs-editor{grid-template-columns:minmax(110px,.7fr) minmax(0,1.3fr);gap:6px}
+  .vs-stage{min-height:112px;padding:6px 4px;grid-template-columns:1fr 34px 1fr;gap:3px}
+  .vs-logo{width:55px;height:55px;margin-bottom:2px}
+  .vs-mark{font-size:25px;padding:2px}
+  .vs-team-name{font-size:14px}
+  .vs-team-sub{font-size:8px;letter-spacing:.5px}
+  .vs-preview-note{font-size:8px;margin-top:3px}
+  hr{margin:5px 0!important}
+}
+@media (min-width:1300px) and (max-height:900px){
+  .wrap{gap:4px;padding:4px}
+  .wrap>section{padding:5px}
+  .wrap>section p{margin:4px 0}
+  .vs-stage{min-height:95px}
+  textarea{height:44px!important;min-height:44px!important}
+}
+@media (min-width:1900px){.wrap{grid-template-columns:repeat(6,minmax(0,1fr))}.wrap>section.vs-preview-section{grid-column:span 2}}
+
+
+/* Keep Penalty Shootout Score immediately below Match Result in one vertical stack */
+.result-penalty-stack{min-width:0;display:flex;flex-direction:column;gap:8px;align-self:start}
+.result-penalty-stack>section{width:100%;min-width:0;margin:0}
+
+
+/* Keep Overlay Link immediately to the right of Match Clock */
+@media (min-width: 760px){
+ .wrap{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (min-width: 1200px){
+ .wrap{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media (min-width: 1900px){
+ .wrap{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+
 </style></head><body>
 <header><div><div class="brand">BRKLIVE19 • FOOTBALL CONTROL</div><div class="muted">Live match controller • Direct score sync</div></div><span class="status" id="connection">Connecting to Firebase…</span></header>
 <div class="wrap">
-<section><h2>Match information</h2><label>Tournament</label><input id="tournament" placeholder="Tournament name"><label>Match</label><input id="match" placeholder="e.g. Muding vs Takarla"><label>Venue</label><input id="venue" placeholder="Ground / stadium"><div class="row"><div><label>Match type</label><select id="matchType"><option>Final</option><option>League</option><option>Knockout</option><option>Quarter Final</option><option>Semi Final</option><option>Friendly</option><option>Custom</option></select></div><div><label>Period</label><select id="period"><option>1st Half</option><option>Half Time</option><option>2nd Half</option><option>Extra Time</option><option>Penalty Shootout</option><option>Full Time</option></select></div></div><label>Custom lower-third text</label><input id="customText" placeholder="BRKLIVE19 LIVE • Your custom message"><div class="actions"><button type="button" class="good" onclick="showCustomBarOnOverlay()">SHOW CUSTOM TEXT BAR</button><button type="button" class="danger" onclick="hideCustomBarOnOverlay()">HIDE CUSTOM TEXT BAR</button></div><p class="muted" id="customBarStatus">Enter text, then press SHOW CUSTOM TEXT BAR. It replaces the current overlay screen.</p><div class="row"><div><label>Show custom text on overlay</label><select id="showCustomText"><option value="yes">Show</option><option value="no">Hide</option></select></div><div><label>Show match details</label><select id="showDetails"><option value="yes">Show</option><option value="no">Hide</option></select></div></div><p class="muted">Custom text has its own independent show/hide control.</p></section>
 
-<section class="vs-preview-section"><h2>3D Team VS · Overlay Preview</h2>
+
+
+
+
+
+
+
+
+
+
+<section><h2>Match information</h2><label>Tournament</label><input id="tournament" placeholder="Tournament name"/><label>Match</label><input id="match" placeholder="e.g. Muding vs Takarla"/><label>Venue</label><input id="venue" placeholder="Ground / stadium"/><div class="row"><div><label>Match type</label><select id="matchType"><option>Final</option><option>League</option><option>Knockout</option><option>Quarter Final</option><option>Semi Final</option><option>Friendly</option><option>Custom</option></select></div><div><label>Period</label><select id="period"><option>1st Half</option><option>Half Time</option><option>2nd Half</option><option>Extra Time</option><option>Penalty Shootout</option><option>Full Time</option></select></div></div><label>Custom lower-third text</label><input id="customText" placeholder="BRKLIVE19 LIVE • Your custom message"/><div class="actions"><button class="good" onclick="showCustomBarOnOverlay()" type="button">SHOW CUSTOM TEXT BAR</button><button class="danger" onclick="hideCustomBarOnOverlay()" type="button">HIDE CUSTOM TEXT BAR</button></div><p class="muted" id="customBarStatus">Enter text, then press SHOW CUSTOM TEXT BAR. It replaces the current overlay screen.</p><div class="row"><div><label>Show custom text on overlay</label><select id="showCustomText"><option value="yes">Show</option><option value="no">Hide</option></select></div><div><label>Show match details</label><select id="showDetails"><option value="yes">Show</option><option value="no">Hide</option></select></div></div><p class="muted">Custom text has its own independent show/hide control.</p></section><section><h2>Teams &amp; score</h2><label>Home team</label><input id="home" value="HOME"/><div class="row"><div><label>Home background</label><input id="homeColor" type="color" value="#0878c9"/></div><div><label>Home text</label><input id="homeText" type="color" value="#ffffff"/></div></div><label>Away team</label><input id="away" value="AWAY"/><div class="row"><div><label>Away background</label><input id="awayColor" type="color" value="#d83b42"/></div><div><label>Away text</label><input id="awayText" type="color" value="#ffffff"/></div></div><div class="row"><div><div class="score" id="homeScore">0</div><div class="muted" style="text-align:center">HOME GOALS</div><div class="actions"><button onclick="score('home',1)">+ Goal</button><button class="secondary" onclick="score('home',-1)">−</button></div></div><div><div class="score" id="awayScore">0</div><div class="muted" style="text-align:center">AWAY GOALS</div><div class="actions"><button onclick="score('away',1)">+ Goal</button><button class="secondary" onclick="score('away',-1)">−</button></div></div></div><div class="actions"><button class="secondary" onclick="resetScore()">Reset score</button></div></section><section><h2>Match clock</h2><div class="score" id="clock">00:00</div><div class="muted" style="text-align:center">Before Start, overlay shows HOME vs AWAY. Press Start to switch automatically to live score and match time.</div><div class="actions"><button class="good" onclick="startClock()">▶ Start</button><button class="warn" onclick="pauseClock()">Ⅱ Pause</button><button class="secondary" onclick="resetClock()">↺ Reset</button></div><div class="row"><div><label>Set minutes</label><input id="setMinutes" min="0" type="number" value="0"/></div><div><label>Set seconds</label><input id="setSeconds" max="59" min="0" type="number" value="0"/></div></div><button class="secondary" onclick="setClock()">Set clock</button></section><section><h2>Overlay link · Theme 1</h2><p class="muted">Paste this URL into OBS → Sources → Browser. The controller sends live match data to this overlay.</p><label>Theme 1 · Blue / Red</label><div class="linkbox" id="overlayLink1"></div><div class="actions"><button onclick="copyLink()">Copy Theme 1 link</button><button class="secondary" onclick="openOverlay()">Preview Theme 1</button></div><p class="muted">Keep this controller open while operating the match.</p></section><section class="vs-preview-section"><h2>3D Team VS · Overlay Preview</h2>
 <p class="muted">Upload both team logos/photos and edit the names. The preview updates instantly. This is a controller-side preview and does not change your existing OBS overlay file.</p>
 <div class="vs-editor"><div class="vs-controls">
-<label>Home team name</label><input id="vsHomeName" value="HOME" maxlength="28">
-<label>Home team logo / photo</label><input id="vsHomePhoto" type="file" accept="image/*">
-<label>Away team name</label><input id="vsAwayName" value="AWAY" maxlength="28">
-<label>Away team logo / photo</label><input id="vsAwayPhoto" type="file" accept="image/*">
-<label>Small label under team names</label><input id="vsSubtitle" value="FOOTBALL MATCH" maxlength="32">
-<div class="actions"><button type="button" class="secondary" onclick="resetVSPreview()">Reset VS preview</button></div>
+<label>Home team name</label><input id="vsHomeName" maxlength="28" value="HOME"/>
+<label>Home team logo / photo</label><input accept="image/*" id="vsHomePhoto" type="file"/>
+<label>Away team name</label><input id="vsAwayName" maxlength="28" value="AWAY"/>
+<label>Away team logo / photo</label><input accept="image/*" id="vsAwayPhoto" type="file"/>
+<label>Small label under team names</label><input id="vsSubtitle" maxlength="32" value="FOOTBALL MATCH"/>
+<div class="actions"><button class="secondary" onclick="resetVSPreview()" type="button">Reset VS preview</button></div>
 </div>
 <div><div class="vs-stage" id="vsStage">
-<div class="vs-team home"><div class="vs-logo" id="vsHomeFrame"><span class="vs-placeholder" id="vsHomePlaceholder">⚽</span><img id="vsHomeImg" alt="Home team logo" hidden></div><div class="vs-team-name" id="vsHomeLabel">HOME</div><div class="vs-team-sub" id="vsHomeSub">FOOTBALL MATCH</div><div class="vs-shadow"></div></div>
+<div class="vs-team home"><div class="vs-logo" id="vsHomeFrame"><span class="vs-placeholder" id="vsHomePlaceholder">⚽</span><img alt="Home team logo" hidden="" id="vsHomeImg"/></div><div class="vs-team-name" id="vsHomeLabel">HOME</div><div class="vs-team-sub" id="vsHomeSub">FOOTBALL MATCH</div><div class="vs-shadow"></div></div>
 <div class="vs-middle"><div class="vs-mark">VS</div></div>
-<div class="vs-team away"><div class="vs-logo" id="vsAwayFrame"><span class="vs-placeholder" id="vsAwayPlaceholder">⚽</span><img id="vsAwayImg" alt="Away team logo" hidden></div><div class="vs-team-name" id="vsAwayLabel">AWAY</div><div class="vs-team-sub" id="vsAwaySub">FOOTBALL MATCH</div><div class="vs-shadow"></div></div>
-</div><div class="actions"><button class="good" type="button" onclick="showVSOnOverlay()">SHOW TEAM VS ON OVERLAY</button><button class="secondary" type="button" onclick="hideVSOnOverlay()">HIDE TEAM VS</button></div><div class="vs-preview-note" id="vsPublishStatus">Preview only until you press SHOW TEAM VS ON OVERLAY. Uploaded logos are compressed and synced to the live overlay.</div></div></div></section>
-
-<section><h2>Teams & score</h2><label>Home team</label><input id="home" value="HOME"><div class="row"><div><label>Home background</label><input type="color" id="homeColor" value="#0878c9"></div><div><label>Home text</label><input type="color" id="homeText" value="#ffffff"></div></div><label>Away team</label><input id="away" value="AWAY"><div class="row"><div><label>Away background</label><input type="color" id="awayColor" value="#d83b42"></div><div><label>Away text</label><input type="color" id="awayText" value="#ffffff"></div></div><div class="row"><div><div class="score" id="homeScore">0</div><div class="muted" style="text-align:center">HOME GOALS</div><div class="actions"><button onclick="score('home',1)">+ Goal</button><button class="secondary" onclick="score('home',-1)">−</button></div></div><div><div class="score" id="awayScore">0</div><div class="muted" style="text-align:center">AWAY GOALS</div><div class="actions"><button onclick="score('away',1)">+ Goal</button><button class="secondary" onclick="score('away',-1)">−</button></div></div></div><div class="actions"><button class="secondary" onclick="resetScore()">Reset score</button></div></section>
-<section><h2>Playing XI & substitutes</h2><p class="muted">Enter one player per line. Add each team’s starting eleven, then record substitutions as the match progresses.</p><label>Home team Playing XI (one name per line)</label><textarea id="homeXI" rows="7" placeholder="1. Player name&#10;2. Player name&#10;..." style="width:100%;background:#0b1728;color:#fff;border:1px solid #3a506e;border-radius:8px;padding:10px;font:inherit"></textarea><label>Away team Playing XI (one name per line)</label><textarea id="awayXI" rows="7" placeholder="1. Player name&#10;2. Player name&#10;..." style="width:100%;background:#0b1728;color:#fff;border:1px solid #3a506e;border-radius:8px;padding:10px;font:inherit"></textarea><div class="row"><div><label>Show Playing XI on overlay</label><select id="showPlayingXI"><option value="no">Hide</option><option value="yes">Show</option></select></div><div><label>Show substitutions on overlay</label><select id="showSubstitutions"><option value="no">Hide</option><option value="yes">Show</option></select></div></div><div class="actions"><button class="good" onclick="publishXI()">Save Playing XI</button><button class="secondary" onclick="showLineups()">SHOW PLAYING XI</button><button class="secondary" onclick="hideLineups()">HIDE PLAYING XI</button></div><hr style="border-color:#2b405d;margin:16px 0"><h2 style="margin-top:0">Make substitution</h2><label>Team</label><select id="subTeam"><option value="home">Home team</option><option value="away">Away team</option></select><div class="row"><div><label>Player coming OFF</label><input id="subOff" placeholder="Player name / number"></div><div><label>Player coming ON</label><input id="subOn" placeholder="Player name / number"></div></div><div class="actions"><button class="good" onclick="addSubstitution()">＋ Record substitution</button><button class="secondary" onclick="showSubstitutionPanel()">SHOW SUBSTITUTIONS</button><button class="secondary" onclick="hideSubstitutionPanel()">HIDE SUBSTITUTIONS</button></div><div id="subHistory" class="muted" style="margin-top:10px;line-height:1.8">No substitutions recorded.</div><button class="danger" onclick="clearSubstitutions()">Clear substitution history</button></section>
-<section><h2>Match referee</h2>
-<label>Match referee name</label><input id="refereeName" placeholder="Enter referee name">
-<div class="row"><div><label>Assistant referee 1</label><input id="assistantRef1" placeholder="Name"></div><div><label>Assistant referee 2</label><input id="assistantRef2" placeholder="Name"></div></div>
-<label>Fourth official</label><input id="fourthOfficial" placeholder="Name">
+<div class="vs-team away"><div class="vs-logo" id="vsAwayFrame"><span class="vs-placeholder" id="vsAwayPlaceholder">⚽</span><img alt="Away team logo" hidden="" id="vsAwayImg"/></div><div class="vs-team-name" id="vsAwayLabel">AWAY</div><div class="vs-team-sub" id="vsAwaySub">FOOTBALL MATCH</div><div class="vs-shadow"></div></div>
+</div><div class="actions"><button class="good" onclick="showVSOnOverlay()" type="button">SHOW TEAM VS ON OVERLAY</button><button class="secondary" onclick="hideVSOnOverlay()" type="button">HIDE TEAM VS</button></div><div class="vs-preview-note" id="vsPublishStatus">Preview only until you press SHOW TEAM VS ON OVERLAY. Uploaded logos are compressed and synced to the live overlay.</div></div></div></section><section><h2>Playing XI &amp; substitutes</h2><p class="muted">Enter one player per line. Add each team’s starting eleven, then record substitutions as the match progresses.</p><label>Home team Playing XI (one name per line)</label><textarea id="homeXI" placeholder="1. Player name
+2. Player name
+..." rows="7" style="width:100%;background:#0b1728;color:#fff;border:1px solid #3a506e;border-radius:8px;padding:10px;font:inherit"></textarea><label>Away team Playing XI (one name per line)</label><textarea id="awayXI" placeholder="1. Player name
+2. Player name
+..." rows="7" style="width:100%;background:#0b1728;color:#fff;border:1px solid #3a506e;border-radius:8px;padding:10px;font:inherit"></textarea><div class="row"><div><label>Show Playing XI on overlay</label><select id="showPlayingXI"><option value="no">Hide</option><option value="yes">Show</option></select></div><div><label>Show substitutions on overlay</label><select id="showSubstitutions"><option value="no">Hide</option><option value="yes">Show</option></select></div></div><div class="actions"><button class="good" onclick="publishXI()">Save Playing XI</button><button class="secondary" onclick="showLineups()">SHOW PLAYING XI</button><button class="secondary" onclick="hideLineups()">HIDE PLAYING XI</button></div><hr style="border-color:#2b405d;margin:16px 0"/><h2 style="margin-top:0">Make substitution</h2><label>Team</label><select id="subTeam"><option value="home">Home team</option><option value="away">Away team</option></select><div class="row"><div><label>Player coming OFF</label><input id="subOff" placeholder="Player name / number"/></div><div><label>Player coming ON</label><input id="subOn" placeholder="Player name / number"/></div></div><div class="actions"><button class="good" onclick="addSubstitution()">＋ Record substitution</button><button class="secondary" onclick="showSubstitutionPanel()">SHOW SUBSTITUTIONS</button><button class="secondary" onclick="hideSubstitutionPanel()">HIDE SUBSTITUTIONS</button></div><div class="muted" id="subHistory" style="margin-top:10px;line-height:1.8">No substitutions recorded.</div><button class="danger" onclick="clearSubstitutions()">Clear substitution history</button></section><section><h2>Match referee</h2>
+<label>Match referee name</label><input id="refereeName" placeholder="Enter referee name"/>
+<div class="row"><div><label>Assistant referee 1</label><input id="assistantRef1" placeholder="Name"/></div><div><label>Assistant referee 2</label><input id="assistantRef2" placeholder="Name"/></div></div>
+<label>Fourth official</label><input id="fourthOfficial" placeholder="Name"/>
 <div class="actions"><button class="good" id="refereeToggle" onclick="toggleRefereeGraphic()">SHOW REFEREE ON OVERLAY</button><button class="secondary" onclick="hideRefereeGraphic()">HIDE REFEREE</button></div>
 <p class="muted">When enabled, the referee panel is shown by itself. The score, clock, tournament and other overlay graphics are hidden until you turn it off.</p>
-</section>
-<section><h2>Match clock</h2><div class="score" id="clock">00:00</div><div class="muted" style="text-align:center">Before Start, overlay shows HOME vs AWAY. Press Start to switch automatically to live score and match time.</div><div class="actions"><button class="good" onclick="startClock()">▶ Start</button><button class="warn" onclick="pauseClock()">Ⅱ Pause</button><button class="secondary" onclick="resetClock()">↺ Reset</button></div><div class="row"><div><label>Set minutes</label><input type="number" id="setMinutes" min="0" value="0"></div><div><label>Set seconds</label><input type="number" id="setSeconds" min="0" max="59" value="0"></div></div><button class="secondary" onclick="setClock()">Set clock</button></section>
-<section><h2>Cards & match events</h2><label>Player name (optional)</label><input id="player" placeholder="Player name / number"><label>Team</label><select id="cardTeam"><option value="home">Home team</option><option value="away">Away team</option></select><div class="actions"><button class="warn" onclick="card('yellow')">🟨 Yellow card</button><button class="danger" onclick="card('red')">🟥 Red card</button></div><div class="actions"><button class="good" onclick="goal('home')">⚽ Home goal</button><button class="good" onclick="goal('away')">⚽ Away goal</button></div><div class="actions"><button class="secondary" onclick="eventClear()">Clear event</button></div><p class="muted">Goal and card animations appear temporarily on the overlay.</p></section>
-<section><h2>Match result</h2><label>Result message</label><input id="resultText" placeholder="Example: Muding won 2–1"><label>Show result on overlay</label><select id="showResult"><option value="yes">Show result</option><option value="no">Hide result</option></select><div class="actions"><button class="good" onclick="setResultFromScore()">Generate result from score</button><button class="secondary" onclick="clearResult()">Clear result</button></div></section>
-<section><h2>Penalty Shootout Score</h2><p class="muted">Select Penalty Shootout in the Period menu. Record every attempt here.</p><div class="row"><div><label>Home penalties (scored / attempts)</label><div class="score" id="homePensDisplay">0 / 0</div><button class="good" onclick="recordPenalty('home',true)">HOME SCORED</button><button class="danger" onclick="recordPenalty('home',false)">HOME MISSED</button></div><div><label>Away penalties (scored / attempts)</label><div class="score" id="awayPensDisplay">0 / 0</div><button class="good" onclick="recordPenalty('away',true)">AWAY SCORED</button><button class="danger" onclick="recordPenalty('away',false)">AWAY MISSED</button></div></div><label>Next kicker</label><select id="nextKicker"><option value="home">Home team</option><option value="away">Away team</option></select><button class="secondary" onclick="resetPenalties()">Reset penalty shootout</button></section>
-<section><h2>Overlay appearance</h2><label>Overall accent colour</label><input type="color" id="accent" value="#59dcff"><label>Overlay background style</label><select id="style"><option value="glass">Dark glass</option><option value="solid">Solid dark</option><option value="light">Light</option></select><label>Custom text colour</label><input type="color" id="customColor" value="#ffffff"><label>Show venue / match type</label><select id="showVenue"><option value="yes">Show</option><option value="no">Hide</option></select><label>Show penalty score on overlay</label><select id="showPenalty"><option value="yes" selected>Show</option><option value="no">Hide</option></select><button onclick="publish()">Apply appearance & details</button></section>
-<section><h2>Overlay links · Theme 1 & Theme 2</h2><p class="muted">Choose either theme and paste its URL into OBS → Sources → Browser. Both themes receive the same live controller data.</p><label>Theme 1 · Blue / Red</label><div class="linkbox" id="overlayLink1"></div><div class="actions"><button onclick="copyLink(1)">Copy Theme 1 link</button><button class="secondary" onclick="openOverlay(1)">Preview Theme 1</button></div><label>Theme 2 · Emerald / Violet</label><div class="linkbox" id="overlayLink2"></div><div class="actions"><button onclick="copyLink(2)">Copy Theme 2 link</button><button class="secondary" onclick="openOverlay(2)">Preview Theme 2</button></div><p class="muted">Keep this controller open while operating the match. You can use either overlay theme in OBS.</p></section>
-</div>
+</section><section><h2>Cards &amp; match events</h2><label>Player name (optional)</label><input id="player" placeholder="Player name / number"/><label>Team</label><select id="cardTeam"><option value="home">Home team</option><option value="away">Away team</option></select><div class="actions"><button class="warn" onclick="card('yellow')">🟨 Yellow card</button><button class="danger" onclick="card('red')">🟥 Red card</button></div><div class="actions"><button class="good" onclick="goal('home')">⚽ Home goal</button><button class="good" onclick="goal('away')">⚽ Away goal</button></div><div class="actions"><button class="secondary" onclick="eventClear()">Clear event</button></div><p class="muted">Goal and card animations appear temporarily on the overlay.</p></section><div class="result-penalty-stack"><section><h2>Match result</h2><label>Result message</label><input id="resultText" placeholder="Example: Muding won 2–1"/><label>Show result on overlay</label><select id="showResult"><option value="yes">Show result</option><option value="no">Hide result</option></select><div class="actions"><button class="good" onclick="setResultFromScore()">Generate result from score</button><button class="secondary" onclick="clearResult()">Clear result</button></div></section><section><h2>Penalty Shootout Score</h2><p class="muted">Select Penalty Shootout in the Period menu. Record every attempt here.</p><div class="row"><div><label>Home penalties (scored / attempts)</label><div class="score" id="homePensDisplay">0 / 0</div><button class="good" onclick="recordPenalty('home',true)">HOME SCORED</button><button class="danger" onclick="recordPenalty('home',false)">HOME MISSED</button></div><div><label>Away penalties (scored / attempts)</label><div class="score" id="awayPensDisplay">0 / 0</div><button class="good" onclick="recordPenalty('away',true)">AWAY SCORED</button><button class="danger" onclick="recordPenalty('away',false)">AWAY MISSED</button></div></div><label>Next kicker</label><select id="nextKicker"><option value="home">Home team</option><option value="away">Away team</option></select><button class="secondary" onclick="resetPenalties()">Reset penalty shootout</button></section></div><section><h2>Overlay appearance</h2><label>Overall accent colour</label><input id="accent" type="color" value="#59dcff"/><label>Overlay background style</label><select id="style"><option value="glass">Dark glass</option><option value="solid">Solid dark</option><option value="light">Light</option></select><label>Custom text colour</label><input id="customColor" type="color" value="#ffffff"/><label>Show venue / match type</label><select id="showVenue"><option value="yes">Show</option><option value="no">Hide</option></select><label>Show penalty score on overlay</label><select id="showPenalty"><option selected="" value="yes">Show</option><option value="no">Hide</option></select><button onclick="publish()">Apply appearance &amp; details</button></section></div>
 <script>
 const DB_URL='https://sansai-5730f-default-rtdb.asia-southeast1.firebasedatabase.app/brklive19/football/live.json';
 const ids=['homeXI','awayXI','showPlayingXI','showSubstitutions','showCustomText','tournament','match','venue','refereeName','assistantRef1','assistantRef2','fourthOfficial','matchType','period','customText','home','homeColor','homeText','away','awayColor','awayText','accent','style','customColor','showDetails','showVenue','showPenalty','resultText','showResult'];
-let data={homeScore:0,awayScore:0,elapsed:0,running:false,event:null,homePens:0,awayPens:0,homeAttempts:0,awayAttempts:0,nextKicker:'home',showPenalty:'yes',showResult:'yes',homeXI:[],awayXI:[],substitutions:[],showPlayingXI:'no',showSubstitutions:'no',showCustomText:'yes',resultText:'',showReferee:false,resultWinnerSide:'',resultWinnerName:'',vsGraphic:{enabled:false,homeName:'HOME',awayName:'AWAY',subtitle:'FOOTBALL MATCH',homePhoto:'',awayPhoto:''}};let timer=null,ready=false,writeQueue=Promise.resolve(),lastWrite=0;
+let data={homeScore:0,awayScore:0,elapsed:0,running:false,event:null,homePens:0,awayPens:0,homeAttempts:0,awayAttempts:0,nextKicker:'home',showPenalty:'yes',showResult:'yes',homeXI:[],awayXI:[],substitutions:[],showPlayingXI:'no',showSubstitutions:'no',showCustomText:'yes',resultText:'',showReferee:false,screenMode:'scoreboard',resultWinnerSide:'',resultWinnerName:'',vsGraphic:{enabled:false,homeName:'HOME',awayName:'AWAY',subtitle:'FOOTBALL MATCH',homePhoto:'',awayPhoto:''}};let timer=null,ready=false,lastWrite=0,pendingPayload=null,writeBusy=false;const dirtyVSPhotos=new Set();
 const $=id=>document.getElementById(id);
 function status(t,ok=false){$('connection').textContent=t;$('connection').style.background=ok?'#14543f':'#6b3b26'}
-function fmt(s){s=Math.max(0,Number(s)||0);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-function updateUI(){renderSubHistory();if($('refereeToggle')){$('refereeToggle').textContent=data.showReferee?'HIDE REFEREE ON OVERLAY':'SHOW REFEREE ON OVERLAY';$('refereeToggle').className=data.showReferee?'warn':'good'}$('homeScore').textContent=data.homeScore||0;$('awayScore').textContent=data.awayScore||0;$('clock').textContent=fmt(data.elapsed);$('homePensDisplay').textContent=(data.homePens||0)+' / '+(data.homeAttempts||0);$('awayPensDisplay').textContent=(data.awayPens||0)+' / '+(data.awayAttempts||0);$('nextKicker').value=data.nextKicker||'home';$('overlayLink1').textContent=new URL('football-overlay-theme1.html',location.href).href;$('overlayLink2').textContent=new URL('football-overlay-theme2.html',location.href).href}
-async function request(method,body){const r=await fetch(DB_URL,{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});if(!r.ok){let msg='HTTP '+r.status;try{const j=await r.json();if(j.error)msg=j.error}catch(e){}throw new Error(msg)}return r}
-function save(){updateUI();if(!ready)return;const payload={...data,updatedAt:Date.now()};writeQueue=writeQueue.then(()=>request('PUT',payload)).then(()=>{lastWrite=Date.now();status('Firebase connected • Score synced',true)}).catch(e=>{console.error(e);status('Firebase write failed: '+e.message)})}
-function readForm(){ids.forEach(id=>{if($(id))data[id]=$(id).value});data.homeXI=parseNames($('homeXI').value);data.awayXI=parseNames($('awayXI').value);save()}
+window.addEventListener('error',e=>{
+ const msg=e?.message||'Controller script error';
+ console.error('Controller runtime error',e);
+ const el=$('connection');
+ if(el)status('Controller error • '+msg.slice(0,90));
+});
+window.addEventListener('unhandledrejection',e=>{
+ const msg=e?.reason?.message||String(e?.reason||'Unknown error');
+ console.error('Controller async error',e.reason);
+ const el=$('connection');
+ if(el)status('Connection error • '+msg.slice(0,90));
+});
+function fmt(value){const totalSeconds=Math.max(0,Math.floor(Number(value)||0));const minutes=Math.floor(totalSeconds/60);const seconds=totalSeconds%60;return String(minutes).padStart(2,'0')+':'+String(seconds).padStart(2,'0')}
+function updateUI(){renderSubHistory();if($('refereeToggle')){$('refereeToggle').textContent=data.showReferee?'HIDE REFEREE ON OVERLAY':'SHOW REFEREE ON OVERLAY';$('refereeToggle').className=data.showReferee?'warn':'good'}$('homeScore').textContent=data.homeScore||0;$('awayScore').textContent=data.awayScore||0;$('clock').textContent=fmt(data.elapsed);$('homePensDisplay').textContent=(data.homePens||0)+' / '+(data.homeAttempts||0);$('awayPensDisplay').textContent=(data.awayPens||0)+' / '+(data.awayAttempts||0);$('nextKicker').value=data.nextKicker||'home';$('overlayLink1').textContent=new URL('football-overlay.html',location.href).href}
+async function request(method,body){
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),30000);
+ try{
+  const r=await fetch(DB_URL+(DB_URL.includes('?')?'&':'?')+'_='+Date.now(),{method,headers:{'Content-Type':'application/json','Cache-Control':'no-cache'},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:controller.signal});
+  if(!r.ok){let msg='HTTP '+r.status;try{const j=await r.json();if(j.error)msg=j.error}catch(e){}throw new Error(msg)}
+  return r;
+ }finally{clearTimeout(timeout)}
+}
+function buildFirebasePatch(){
+ const patch={...data,updatedAt:Date.now()};
+ const vs=data.vsGraphic||{};
+ delete patch.vsGraphic;
+ // Firebase multi-location PATCH updates VS metadata without retransmitting
+ // the large base64 image files on every clock tick or button press.
+ patch['vsGraphic/enabled']=!!vs.enabled;
+ patch['vsGraphic/homeName']=vs.homeName||'HOME';
+ patch['vsGraphic/awayName']=vs.awayName||'AWAY';
+ patch['vsGraphic/subtitle']=vs.subtitle||'FOOTBALL MATCH';
+ if(dirtyVSPhotos.has('home'))patch['vsGraphic/homePhoto']=vs.homePhoto||'';
+ if(dirtyVSPhotos.has('away'))patch['vsGraphic/awayPhoto']=vs.awayPhoto||'';
+ dirtyVSPhotos.clear();
+ return patch;
+}
+async function flushWrites(){
+ if(writeBusy||!ready||!pendingPayload)return;
+ writeBusy=true;
+ try{
+  while(pendingPayload){
+   const payload=pendingPayload;
+   pendingPayload=null;
+   try{
+    await request('PATCH',payload);
+    lastWrite=Date.now();
+    status('● LIVE SYNC • Firebase connected',true);
+   }catch(e){
+    // Retain failed values and merge any newer button press on top.
+    pendingPayload={...payload,...(pendingPayload||{})};
+    console.error('Firebase sync failed',e);
+    status('Connection lost • '+(e.name==='AbortError'?'Request timed out':e.message));
+    break;
+   }
+  }
+ }finally{writeBusy=false}
+}
+function save(){
+ updateUI();
+ if(!ready)return;
+ const patch=buildFirebasePatch();
+ pendingPayload={...(pendingPayload||{}),...patch};
+ flushWrites();
+}
+// Retry the latest unsent state after a temporary network failure.
+setInterval(()=>{if(pendingPayload)flushWrites()},5000);
+let loadBusy=false,loadRetryTimer=null;
+async function load(){
+ if(loadBusy)return;
+ loadBusy=true;
+ status('Connecting to Firebase…');
+ try{
+  const r=await request('GET');
+  const remote=await r.json();
+  if(remote&&typeof remote==='object'){
+   data={...data,...remote};
+   ids.forEach(id=>{
+    if(data[id]!==undefined&&$(id))
+     $(id).value=Array.isArray(data[id])?data[id].join('\\n'):data[id];
+   });
+   loadVSFields();
+  }
+  ready=true;
+  updateUI();
+  status('● Firebase connected • Ready',true);
+  if(data.running){if(!Number(data.clockStartedAt)){data.clockBaseElapsed=Math.max(0,Number(data.elapsed)||0);data.clockStartedAt=Date.now();save()}startClock();}
+  if(loadRetryTimer){clearInterval(loadRetryTimer);loadRetryTimer=null}
+ }catch(e){
+  console.error('Firebase initial connection failed',e);
+  status('Connection lost • '+(e.name==='AbortError'?'Request timed out':e.message)+' • retrying');
+ }finally{
+  loadBusy=false;
+ }
+}
+loadRetryTimer=setInterval(()=>{if(!ready)load()},7000);
 function parseNames(v){return String(v||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}
-function publishXI(){data.homeXI=parseNames($('homeXI').value);data.awayXI=parseNames($('awayXI').value);save()}
-function showLineups(){data.showPlayingXI='yes';save()}function hideLineups(){data.showPlayingXI='no';save()}
-function showSubstitutionPanel(){data.showSubstitutions='yes';save()}function hideSubstitutionPanel(){data.showSubstitutions='no';save()}
-function addSubstitution(){const team=$('subTeam').value,off=$('subOff').value.trim(),on=$('subOn').value.trim();if(!off||!on){alert('Enter both player coming OFF and player coming ON.');return}if(!Array.isArray(data.substitutions))data.substitutions=[];data.substitutions.push({team,off,on,stamp:Date.now()});$('subOff').value='';$('subOn').value='';data.showSubstitutions='yes';save()}
-function clearSubstitutions(){data.substitutions=[];save()}
+function readForm(){
+ // Read every editable controller field into the shared live-match object.
+ ids.forEach(id=>{
+  const el=$(id);
+  if(!el)return;
+  if(id==='homeXI'||id==='awayXI')data[id]=parseNames(el.value);
+  else data[id]=el.value;
+ });
+ save();
+}
+function publishXI(){data.homeXI=parseNames($('homeXI').value);data.awayXI=parseNames($('awayXI').value);clearOtherScreens('lineup');save()}
+function clearOtherScreens(keep){
+ const mode=keep||'scoreboard';
+ data.screenMode=mode;
+ data.showPlayingXI=mode==='lineup'?'yes':'no';
+ data.showSubstitutions=mode==='subs'?'yes':'no';
+ data.showReferee=mode==='referee';
+ data.showResult=mode==='result'?'yes':'no';
+ data.customBarEnabled=mode==='custom';
+ if(data.vsGraphic)data.vsGraphic={...data.vsGraphic,enabled:mode==='vs'};
+ if($('showPlayingXI'))$('showPlayingXI').value=data.showPlayingXI;
+ if($('showSubstitutions'))$('showSubstitutions').value=data.showSubstitutions;
+ if($('showResult'))$('showResult').value=data.showResult;
+}
+function showLineups(){data.homeXI=parseNames($('homeXI').value);data.awayXI=parseNames($('awayXI').value);clearOtherScreens('lineup');save()}
+function hideLineups(){clearOtherScreens('scoreboard');save()}
+function showSubstitutionPanel(){clearOtherScreens('subs');save()}
+function hideSubstitutionPanel(){clearOtherScreens('scoreboard');save()}
+function addSubstitution(){
+ const team=$('subTeam').value,off=$('subOff').value.trim(),on=$('subOn').value.trim();
+ if(!off||!on){alert('Enter both player coming OFF and player coming ON.');return}
+ if(!Array.isArray(data.substitutions))data.substitutions=[];
+ data.substitutions.push({team,off,on,stamp:Date.now()});
+ $('subOff').value='';$('subOn').value='';clearOtherScreens('subs');save();
+}
+function clearSubstitutions(){data.substitutions=[];clearOtherScreens('scoreboard');save()}
 function renderSubHistory(){const el=$('subHistory');if(!el)return;const a=Array.isArray(data.substitutions)?data.substitutions:[];el.innerHTML=a.length?a.slice().reverse().map(x=>`<div><b>${x.team==='home'?'HOME':'AWAY'}:</b> ${escapeHTML(x.off)} OFF → ${escapeHTML(x.on)} ON</div>`).join(''):'No substitutions recorded.'}
 function escapeHTML(v){return String(v||'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]))}
-async function load(){status('Loading match data…');try{const r=await request('GET');const remote=await r.json();if(remote&&typeof remote==='object'){data={...data,...remote};ids.forEach(id=>{if(data[id]!==undefined&&$(id))$(id).value=Array.isArray(data[id])?data[id].join('\n'):data[id]});loadVSFields()}ready=true;updateUI();status('Firebase connected • Ready',true);if(data.running)startClock()}catch(e){console.error(e);status('Cannot load Firebase: '+e.message)}}
-function score(side,n){data[side+'Score']=Math.max(0,(+data[side+'Score']||0)+n);save()}
-function resetScore(){data.homeScore=0;data.awayScore=0;save()}
-function tick(){data.elapsed=(+data.elapsed||0)+1;save()}
-function startClock(){if(timer)return;data.running=true;timer=setInterval(tick,1000);save()}
-function pauseClock(){if(timer){clearInterval(timer);timer=null}data.running=false;save()}
-function resetClock(){pauseClock();data.elapsed=0;save()}
-function setClock(){pauseClock();data.elapsed=Math.max(0,(+ $('setMinutes').value||0)*60+(+ $('setSeconds').value||0));save()}
-function fireEvent(type,team,player){data.event={type,team,player:player||'',stamp:Date.now()};save()}
+function score(side,n){data[side+'Score']=Math.max(0,(+data[side+'Score']||0)+n);clearOtherScreens('scoreboard');save()}
+function resetScore(){data.homeScore=0;data.awayScore=0;clearOtherScreens('scoreboard');save()}
+function currentElapsed(){
+ const base=Math.max(0,Number(data.clockBaseElapsed??data.elapsed)||0);
+ const started=Number(data.clockStartedAt)||0;
+ return data.running&&started?base+Math.max(0,Math.floor((Date.now()-started)/1000)):Math.max(0,Number(data.elapsed)||0);
+}
+function tick(){data.elapsed=currentElapsed();updateUI();save()}
+function startClock(){
+ if(timer)return;
+ if(!data.running||!Number(data.clockStartedAt)){
+  data.clockBaseElapsed=Math.max(0,Number(data.elapsed)||0);
+  data.clockStartedAt=Date.now();
+ }
+ data.running=true;
+ timer=setInterval(tick,1000);
+ tick();
+}
+function pauseClock(){
+ if(timer){clearInterval(timer);timer=null}
+ data.elapsed=currentElapsed();data.clockBaseElapsed=data.elapsed;data.clockStartedAt=0;data.running=false;save();
+}
+function resetClock(){pauseClock();data.elapsed=0;data.clockBaseElapsed=0;data.clockStartedAt=0;save()}
+function setClock(){pauseClock();data.elapsed=Math.max(0,(+ $('setMinutes').value||0)*60+(+ $('setSeconds').value||0));data.clockBaseElapsed=data.elapsed;data.clockStartedAt=0;save()}
+function fireEvent(type,team,player){clearOtherScreens('scoreboard');data.event={type,team,player:player||'',stamp:Date.now()};save()}
 function goal(team){data[team+'Score']=(+data[team+'Score']||0)+1;fireEvent('goal',team,$('player').value)}
 function card(type){fireEvent(type,$('cardTeam').value,$('player').value)}
 function eventClear(){data.event=null;save()}
@@ -99,31 +339,33 @@ function setResultFromScore(){
    data.resultWinnerSide='draw'; data.resultWinnerName='MATCH DRAWN';
    data.resultText='MATCH DRAWN • '+h+' - '+a+(ha+aa>0?' • PENALTIES '+hp+' - '+ap:'');
  }
- data.showResult='yes';
+ clearOtherScreens('result');data.showResult='yes';
  $('resultText').value=data.resultText;
  $('showResult').value='yes';
  save();
 }
-function clearResult(){data.resultText='';data.resultWinnerSide='';data.resultWinnerName='';data.showResult='no';$('resultText').value='';$('showResult').value='no';save()}
-function toggleRefereeGraphic(){data.showReferee=!data.showReferee;save()}
-function hideRefereeGraphic(){data.showReferee=false;save()}
+function clearResult(){clearOtherScreens('scoreboard');data.resultText='';data.resultWinnerSide='';data.resultWinnerName='';data.showResult='no';$('resultText').value='';$('showResult').value='no';save()}
+function toggleRefereeGraphic(){
+ const turnOn=!data.showReferee;
+ clearOtherScreens(turnOn?'referee':'scoreboard');
+ save();
+}
+function hideRefereeGraphic(){clearOtherScreens('scoreboard');save()}
 function publish(){readForm()}
-function copyLink(){navigator.clipboard.writeText(new URL('football-overlay.html',location.href).href).then(()=>alert('Overlay link copied')).catch(()=>alert('Copy failed. Copy the link shown above manually.'))}
-function openOverlay(){window.open('football-overlay.html','_blank')}
+function copyLink(){navigator.clipboard.writeText(new URL('football-overlay.html',location.href).href).then(()=>alert('Theme 1 overlay link copied')).catch(()=>alert('Copy failed. Copy the link shown above manually.'))}
+function openOverlay(){window.open(new URL('football-overlay.html',location.href).href,'_blank','noopener')}
 
 
 function showCustomBarOnOverlay(){
  const message=$('customText').value.trim();
  if(!message){alert('Please enter the custom text first.');$('customText').focus();return}
  data.customText=message;
- data.customBarEnabled=true;
- data.showPlayingXI='no';data.showSubstitutions='no';data.showReferee=false;data.showResult='no';
- if(data.vsGraphic)data.vsGraphic={...data.vsGraphic,enabled:false};
+ clearOtherScreens('custom');data.customBarEnabled=true;
  save();
  $('customBarStatus').textContent='Custom text bar is ON • Previous overlay screen is hidden.';
 }
 function hideCustomBarOnOverlay(){
- data.customBarEnabled=false;
+ clearOtherScreens('scoreboard');
  save();
  $('customBarStatus').textContent='Custom text bar is hidden.';
 }
@@ -147,16 +389,33 @@ function compressVSImage(file){return new Promise((resolve,reject)=>{
   };img.src=reader.result;
  };reader.readAsDataURL(file);
 })}
-async function loadVSPhoto(input,imgId,placeholderId,side){const f=input.files&&input.files[0];if(!f)return;if(!f.type.startsWith('image/'))return;try{const url=await compressVSImage(f);$(imgId).src=url;$(imgId).hidden=false;$(placeholderId).hidden=true;if(!data.vsGraphic)data.vsGraphic={};data.vsGraphic[side+'Photo']=url;$('vsPublishStatus').textContent='Photo loaded. Press SHOW TEAM VS ON OVERLAY to publish it.';}catch(e){alert('Could not load this image. Please try another photo.')}}
+async function loadVSPhoto(input,imgId,placeholderId,side){const f=input.files&&input.files[0];if(!f)return;if(!f.type.startsWith('image/'))return;try{const url=await compressVSImage(f);$(imgId).src=url;$(imgId).hidden=false;$(placeholderId).hidden=true;if(!data.vsGraphic)data.vsGraphic={};data.vsGraphic[side+'Photo']=url;dirtyVSPhotos.add(side);$('vsPublishStatus').textContent='Photo loaded. Press SHOW TEAM VS ON OVERLAY to publish it.';}catch(e){alert('Could not load this image. Please try another photo.')}}
 function readVSFields(){return {enabled:!!data.vsGraphic?.enabled,homeName:$('vsHomeName').value.trim()||'HOME',awayName:$('vsAwayName').value.trim()||'AWAY',subtitle:$('vsSubtitle').value.trim()||'FOOTBALL MATCH',homePhoto:data.vsGraphic?.homePhoto||'',awayPhoto:data.vsGraphic?.awayPhoto||''}}
 function loadVSFields(){const v=data.vsGraphic||{};$('vsHomeName').value=v.homeName||'HOME';$('vsAwayName').value=v.awayName||'AWAY';$('vsSubtitle').value=v.subtitle||'FOOTBALL MATCH';[['home','vsHomeImg','vsHomePlaceholder'],['away','vsAwayImg','vsAwayPlaceholder']].forEach(([side,img,ph])=>{if(v[side+'Photo']){$(img).src=v[side+'Photo'];$(img).hidden=false;$(ph).hidden=true}else{$(img).hidden=true;$(ph).hidden=false}});updateVSPreview();$('vsPublishStatus').textContent=v.enabled?'Team VS is currently visible on the overlay.':'Team VS is hidden from the overlay.'}
-async function showVSOnOverlay(){data.vsGraphic={...readVSFields(),enabled:true};$('vsPublishStatus').textContent='Publishing Team VS to overlay…';save();$('vsPublishStatus').textContent='Team VS published. Your overlay should display it now.'}
-function hideVSOnOverlay(){data.vsGraphic={...readVSFields(),enabled:false};save();$('vsPublishStatus').textContent='Team VS hidden. Normal football scoreboard is visible.'}
+async function showVSOnOverlay(){clearOtherScreens('vs');data.vsGraphic={...readVSFields(),enabled:true};$('vsPublishStatus').textContent='Publishing Team VS to overlay…';save();$('vsPublishStatus').textContent='Team VS published. Your overlay should display it now.'}
+function hideVSOnOverlay(){clearOtherScreens('scoreboard');data.vsGraphic={...readVSFields(),enabled:false};save();$('vsPublishStatus').textContent='Team VS hidden. Normal football scoreboard is visible.'}
 ['vsHomeName','vsAwayName','vsSubtitle'].forEach(id=>$(id).addEventListener('input',()=>{updateVSPreview();if(data.vsGraphic?.enabled){data.vsGraphic={...readVSFields(),enabled:true};save()}}));
 $('vsHomePhoto').addEventListener('change',()=>loadVSPhoto($('vsHomePhoto'),'vsHomeImg','vsHomePlaceholder','home'));
 $('vsAwayPhoto').addEventListener('change',()=>loadVSPhoto($('vsAwayPhoto'),'vsAwayImg','vsAwayPlaceholder','away'));
-function resetVSPreview(){data.vsGraphic={enabled:false,homeName:'HOME',awayName:'AWAY',subtitle:'FOOTBALL MATCH',homePhoto:'',awayPhoto:''};loadVSFields();$('vsHomePhoto').value='';$('vsAwayPhoto').value='';save()}
+function resetVSPreview(){clearOtherScreens('scoreboard');dirtyVSPhotos.add('home');dirtyVSPhotos.add('away');data.vsGraphic={enabled:false,homeName:'HOME',awayName:'AWAY',subtitle:'FOOTBALL MATCH',homePhoto:'',awayPhoto:''};loadVSFields();$('vsHomePhoto').value='';$('vsAwayPhoto').value='';save()}
 updateVSPreview();
+window.addEventListener('online',()=>{if(ready){status('Network restored • syncing…');save()}});
+window.addEventListener('offline',()=>status('Browser offline • waiting for network'));
 
-ids.forEach(id=>$(id).addEventListener('input',readForm));$('nextKicker').addEventListener('change',e=>{data.nextKicker=e.target.value;save()});updateUI();load();
+ids.forEach(id=>$(id).addEventListener('input',readForm));
+$('period').addEventListener('change',readForm);
+$('showPlayingXI').addEventListener('change',e=>{readForm();clearOtherScreens(e.target.value==='yes'?'lineup':'scoreboard');save()});
+$('showSubstitutions').addEventListener('change',e=>{readForm();clearOtherScreens(e.target.value==='yes'?'subs':'scoreboard');save()});
+$('showResult').addEventListener('change',e=>{readForm();clearOtherScreens(e.target.value==='yes'&&String(data.resultText||'').trim()?'result':'scoreboard');save()});
+['homeColor','awayColor','homeText','awayText'].forEach(id=>{
+ const picker=$(id);
+ const publishColour=()=>{
+  data[id]=picker.value;
+  // Publish immediately when the picker changes, without waiting for another control.
+  save();
+ };
+ picker.addEventListener('input',publishColour);
+ picker.addEventListener('change',publishColour);
+});
+$('nextKicker').addEventListener('change',e=>{data.nextKicker=e.target.value;save()});updateUI();load();
 </script></body></html>
