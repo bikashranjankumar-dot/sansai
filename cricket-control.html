@@ -1465,11 +1465,8 @@ input,select,textarea{font-size:16px!important;padding:9px!important}
       bowlers:JSON.parse(JSON.stringify(S.bowlers)),
       striker:S.striker, nonStriker:S.nonStriker, bowler:S.bowler,
       events:[...S.events], target:S.target, fallWickets:JSON.parse(JSON.stringify(S.fallWickets||[])), recentBalls:JSON.parse(JSON.stringify(S.recentBalls||[])),
-      currentOverBalls:JSON.parse(JSON.stringify(S.currentOverBalls||[])),
       innings:S.innings, battingTeam:S.battingTeam, bowlingTeam:S.bowlingTeam,
-      started:S.started, firstInnings:JSON.parse(JSON.stringify(S.firstInnings||{})), partnershipRuns:S.partnershipRuns, partnershipBalls:S.partnershipBalls,
-      secondInningsStarted:S.secondInningsStarted, pendingSecondInnings:S.pendingSecondInnings,
-      history:[...(S.history||[])]
+      started:S.started, firstInnings:{...S.firstInnings}, partnershipRuns:S.partnershipRuns, partnershipBalls:S.partnershipBalls
     }));
     if (S.history.length > 20) S.history.shift();
   }
@@ -1780,9 +1777,7 @@ input,select,textarea{font-size:16px!important;padding:9px!important}
     if (!S.history || !S.history.length) { alert("Nothing to undo."); return; }
     const snap = JSON.parse(S.history.pop());
     Object.assign(S, snap);
-    // Restore the complete previous state, including the earlier undo stack.
-    // Each additional UNDO therefore reverses exactly one earlier scoring action.
-    S.history = Array.isArray(snap.history) ? snap.history : [];
+    S.history = snap.history || [];
     await save();
     render();
   };
@@ -1824,17 +1819,12 @@ input,select,textarea{font-size:16px!important;padding:9px!important}
     if (S.matchId) params.set("match", S.matchId);
     if (S.theme) params.set("theme", S.theme);
     if (S.tournament) params.set("tournament", S.tournament);
-    const overlayFiles = {
-      blue: "./overlay_theme1.html",
-      theme2: "./overlay_theme2.html",
-      theme3: "./overlay_theme3.html",
-      theme4: "./overlay_theme4.html",
-      theme5: "./overlay_theme5.html",
-      theme6: "./overlay_theme6.html",
-      theme7: "./overlay_theme7.html"
-    };
-    const url = new URL(overlayFiles[S.theme] || overlayFiles.blue, location.href);
-    params.forEach((v,k) => url.searchParams.set(k,v));
+
+    // Use the actual overlay file supplied for this project.
+    // The overlay HTML must be in the same GitHub Pages folder as this controller.
+    const projectFolder = new URL(".", window.location.href);
+    const url = new URL("overlay_theme4.html", projectFolder);
+    params.forEach((value, key) => url.searchParams.set(key, value));
     return url.href;
   }
   window.refreshDisplayFrame = function(){
