@@ -1823,7 +1823,7 @@ input,select,textarea{font-size:16px!important;padding:9px!important}
     // Use the actual overlay file supplied for this project.
     // The overlay HTML must be in the same GitHub Pages folder as this controller.
     const projectFolder = new URL(".", window.location.href);
-    const url = new URL("overlay_theme4.html", projectFolder);
+    const url = new URL("overlay.html", projectFolder);
     params.forEach((value, key) => url.searchParams.set(key, value));
     return url.href;
   }
