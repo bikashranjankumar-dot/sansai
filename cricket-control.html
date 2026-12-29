@@ -398,15 +398,71 @@ body.theme-theme2 .fow-screen * {
     .player-status-only .player-name,.player-status-only .player-team{font-size:18px}
   }
 </style>
+
+<style id="brklive-compact-readable-ui">
+/* Compact layout with larger, clearer controls and labels */
+body{padding:8px!important}
+h1{font-size:25px!important;margin:3px 0 7px!important}
+.sub{font-size:15px!important;margin-bottom:8px!important}
+.card{padding:10px!important;margin:8px 0!important;border-radius:12px!important}
+.card h2{font-size:21px!important;margin:0 0 9px!important}
+h3{font-size:17px!important}
+label{font-size:15px!important;font-weight:700!important;line-height:1.3!important}
+.mini{font-size:14px!important;line-height:1.45!important}
+.btn{
+  font-size:15px!important;
+  font-weight:800!important;
+  padding:9px 7px!important;
+  min-height:40px!important;
+  line-height:1.2!important;
+  border-radius:9px!important;
+  white-space:normal!important;
+}
+#scorer button,#controls button,.controls button,.score-controls button,.scoring-controls button{
+  font-size:15px!important;padding:9px 7px!important;min-height:40px!important;line-height:1.2!important;
+}
+#scorer input,#scorer select,#controls input,#controls select,
+input,select,textarea{font-size:16px!important;padding:9px!important}
+.btns{gap:6px!important}
+.g2,.g3,.g4,.statsGrid,.themeGrid{gap:6px!important}
+.statsGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.statCard{padding:8px!important}
+.statCard b{font-size:20px!important}
+.score{font-size:48px!important}
+.overs{font-size:19px!important}
+.match-selector{padding:8px!important;gap:7px!important}
+.match-selector label,.match-selector select{font-size:15px!important}
+.match-selector .btn{font-size:14px!important;padding:8px 10px!important}
+.modal{padding:10px!important}
+.modalBox{padding:14px!important;border-radius:14px!important}
+.modalBox h2{font-size:21px!important}
+.theme{font-size:14px!important;padding:10px!important}
+.lowerThirdEditor,.lowerPreview{font-size:23px!important}
+@media(max-width:650px){
+  #overlayShareLink,#overlayShareLinkPanel{font-size:11px!important;padding:8px 6px!important}
+  body{padding:6px!important}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .g3{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .btns{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .statsGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .statsGrid .statCard{font-size:13px!important}
+  .score{font-size:42px!important}
+  .card h2{font-size:19px!important}
+  .btn{font-size:14px!important;min-height:42px!important}
+}
+</style>
+
 </head>
 <body>
 
 <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;">
-  <a href="./index.html" style="display:inline-block;padding:10px 16px;border:1px solid var(--line);border-radius:10px;color:var(--text);text-decoration:none;background:#11182a;">← Home / Tournament</a>
+  <button type="button" class="btn dark" style="width:auto;padding:10px 20px;font-size:16px;" onclick="goBackPage()">← BACK</button>
 </div>
 
-<div style="position:sticky;top:0;z-index:1000;display:flex;justify-content:flex-end;padding:8px 0;background:linear-gradient(180deg,#070b16 82%,transparent);">
-<button class="btn custom" style="width:auto;padding:11px 20px;font-size:14px;box-shadow:0 6px 20px #0008;" onclick="openThemePage()">🎨 OPEN THEME SECTION</button>
+<div style="position:sticky;top:0;z-index:1000;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:8px 0;background:linear-gradient(180deg,#070b16 82%,transparent);">
+  <input id="overlayShareLink" type="text" readonly aria-label="Live overlay link" placeholder="LIVE OVERLAY LINK" onclick="this.select()" style="margin:0;min-width:0;font-size:14px;font-weight:700;">
+  <button class="btn custom" style="width:auto;padding:10px 16px;font-size:15px;" onclick="copyOverlayLink()">🔗 COPY LINK</button>
 </div>
 <h1>🏏 BRKLIVE19 V4</h1>
 <div class="sub">Live Cricket Scorer • Auto‑Save to Firebase</div>
@@ -426,13 +482,14 @@ body.theme-theme2 .fow-screen * {
   <h2>📋 Match Status</h2>
   <div id="matchStatus" class="event">Match not started</div>
   <div class="g2" style="margin-top:10px;">
-    <button class="btn good" onclick="openStart()">▶ START / SELECT PLAYERS</button>
-    <button class="btn special" onclick="openBowler(true)">🔄 CHANGE BOWLER</button>
-    <button class="btn wick" onclick="endInnings()">⏹ END INNINGS</button>
-    <button class="btn wick" onclick="newBatter()">🔄 NEW BATTER</button>
+    <button class="btn good" onclick="openStart()">▶ START / XI</button>
+    <button class="btn special" onclick="openBowler(true)">🔄 BOWLER</button>
+    <button class="btn wick" onclick="endInnings()">⏹ END INN.</button>
+    <button class="btn wick" onclick="newBatter()">🔄 BATTER</button>
     <button class="btn custom" onclick="openPlayerControl()">👤 PLAYER</button>
-    <button class="btn gold" onclick="openScoreAdjust()">🛠 ADJUST SCORE</button>
-    <button class="btn dark" onclick="resetMatch()">♻️ RESET MATCH</button>
+    <button class="btn gold" onclick="openScoreAdjust()">🛠 ADJUST</button>
+    <button class="btn blue" onclick="switchStrike()">🔁 SWITCH STRIKE</button>
+    <button class="btn dark" onclick="resetMatch()">♻️ RESET</button>
   </div>
 </div>
 
@@ -494,11 +551,12 @@ body.theme-theme2 .fow-screen * {
   <h2>📺 Overlay Controller</h2>
   <div class="mini">All scoring and overlay controls use the same Firebase <b>liveScore</b> record. Local BroadcastChannel + localStorage fallback is also active for same-device display.</div>
   <div class="g2" style="margin-top:10px">
-    <button class="btn blue" onclick="openDisplayScreen()">🖥 OPEN DISPLAY SCREEN</button>
-    <button class="btn dark" onclick="syncOverlayNow()">🔄 UPDATE DISPLAY NOW</button>
+    <button class="btn blue" onclick="openDisplayScreen()">🖥 OPEN DISPLAY</button>
+    <button class="btn dark" onclick="syncOverlayNow()">🔄 SYNC DISPLAY</button>
   </div>
-  <div style="display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:10px;flex-wrap:wrap;">
-    <button class="btn custom" style="width:auto;padding:10px 18px;" onclick="openThemePage()">🎨 OPEN THEME SECTION</button>
+  <div class="g2" style="margin-top:10px">
+    <input id="overlayShareLinkPanel" type="text" readonly placeholder="LIVE OVERLAY LINK" onclick="this.select()" style="margin:0;min-width:0;font-size:14px;font-weight:700;">
+    <button class="btn custom" onclick="copyOverlayLink()">🔗 COPY LIVE LINK</button>
   </div>
   <div class="themeColorCard">
     <h4>🎨 THEME COLOUR</h4>
@@ -510,10 +568,10 @@ body.theme-theme2 .fow-screen * {
   <div class="g4">
     <button class="btn blue" onclick="setMode('default')">DEFAULT</button>
     <button class="btn freehit" onclick="setMode('summary')">SUMMARY</button>
-    <button class="btn gold" onclick="showInningsDetail('batting1')">1ST INN BATTING</button>
-    <button class="btn gold" onclick="showInningsDetail('batting2')">2ND INN BATTING</button>
-    <button class="btn blue" onclick="showInningsDetail('bowling1')">1ST INN BOWLING</button>
-    <button class="btn blue" onclick="showInningsDetail('bowling2')">2ND INN BOWLING</button>
+    <button class="btn gold" onclick="showInningsDetail('batting1')">1ST BAT</button>
+    <button class="btn gold" onclick="showInningsDetail('batting2')">2ND BAT</button>
+    <button class="btn blue" onclick="showInningsDetail('bowling1')">1ST BOWL</button>
+    <button class="btn blue" onclick="showInningsDetail('bowling2')">2ND BOWL</button>
     <button class="btn gold" onclick="toggleTargetOverlay()">🎯 TARGET</button>
     <button class="btn custom" onclick="setMode('playingxi')">👥 PLAYING XI</button>
   </div>
@@ -524,20 +582,20 @@ body.theme-theme2 .fow-screen * {
     <button class="btn blue" onclick="toggleOverlayBanner('venue')">📍 VENUE</button>
     <button class="btn custom" onclick="toggleOverlayBanner('match')">⚔️ MATCH</button>
     <button class="btn good" onclick="toggleOverlayBanner('toss')">🪙 TOSS</button>
-    <button class="btn custom" onclick="togglePartnership()">🤝 PARTNERSHIP</button>
+    <button class="btn custom" onclick="togglePartnership()">PARTNERSHIP</button>
     <button class="btn good" onclick="toggleBowlerStatus()">🎯 BOWLER</button>
-    <button class="btn wick" onclick="toggleFOW()">💥 FOW</button>
-    <button class="btn blue" onclick="togglePlayerLower('b1')">🏏 B1 STATUS</button>
-    <button class="btn blue" onclick="togglePlayerLower('b2')">🏏 B2 STATUS</button>
-<button class="btn special" onclick="togglePlayerStatus()">👤 PLAYER STATUS</button>
-     <button class="btn gold" onclick="openPointTable()">🏆 POINT TABLE</button>
+    <button class="btn wick" onclick="toggleFOW()">FOW</button>
+    <button class="btn blue" onclick="togglePlayerLower('b1')">B1</button>
+    <button class="btn blue" onclick="togglePlayerLower('b2')">B2</button>
+<button class="btn special" onclick="togglePlayerStatus()">PLAYER</button>
+     <button class="btn gold" onclick="openPointTable()">POINTS</button>
     <button class="btn dark" onclick="toggleOverlayBanner('result')">🏆 RESULT</button>
   </div>
 
   <h3 style="color:var(--cyan);margin-top:14px">🎬 Animation Controls</h3>
   <div class="g4">
     <button class="btn freehit" onclick="broadcastEvent('FREE HIT')">🟡 FREE HIT</button>
-    <button class="btn hattrick" onclick="broadcastEvent('HAT-TRICK BALL')">🟢 HAT-TRICK</button>
+    <button class="btn hattrick" onclick="broadcastEvent('HAT-TRICK BALL')">HAT-TRICK</button>
     <button class="btn run" onclick="broadcastEvent('FOUR')">🔵 FOUR</button>
     <button class="btn special" onclick="broadcastEvent('SIX')">🟣 SIX</button>
     <button class="btn wick" onclick="broadcastEvent('WICKET')">🔴 WICKET</button>
@@ -703,7 +761,7 @@ body.theme-theme2 .fow-screen * {
 <div id="playerStatusModal" class="modal">
   <div class="modalBox">
     <button class="close" onclick="closeModal('playerStatusModal')">✕</button>
-    <h2>👤 PLAYER STATUS</h2>
+    <h2>PLAYER</h2>
     <p class="mini">Choose the team first, then choose the player. The overlay will show only the player name on the LEFT and team name on the RIGHT.</p>
     <label>TEAM</label>
     <select id="playerStatusTeam" onchange="refreshPlayerStatusPlayers()">
@@ -1539,9 +1597,23 @@ body.theme-theme2 .fow-screen * {
   };
 
   // ---- scoreRuns ----
+  async function checkRunMilestone(previousRuns) {
+    const marks = [50, 100, 150];
+    if (!Array.isArray(S.celebratedMilestones)) S.celebratedMilestones = [];
+    const reached = marks.find(mark =>
+      Number(previousRuns || 0) < mark && Number(S.runs || 0) >= mark &&
+      !S.celebratedMilestones.includes(mark)
+    );
+    if (reached) {
+      S.celebratedMilestones.push(reached);
+      await activateBroadcast(`${reached} RUNS`);
+    }
+  }
+
   window.scoreRuns = async function(runs) {
     if (!S.started) { alert("Start the match first."); return; }
     pushHistory();
+    const previousTeamRuns = Number(S.runs || 0);
     const batter = battingStats(S.striker);
     const bowler = bowlingStats(S.bowler);
     batter.runs += runs; batter.balls++;
@@ -1552,6 +1624,7 @@ body.theme-theme2 .fow-screen * {
     if (runs % 2 === 1) swapBatters();
     if (runs === 4) await activateBroadcast("FOUR");
     else if (runs === 6) await activateBroadcast("SIX");
+    await checkRunMilestone(previousTeamRuns);
     S.events.push(`${oversText(S.legalBalls)} — ${runs} run`);
     recordCurrentDelivery(String(runs), runs, false);
     checkMatchResult();
@@ -1574,13 +1647,17 @@ body.theme-theme2 .fow-screen * {
   window.confirmExtra = async function(total) {
     closeModal("extraModal");
     pushHistory();
+    const previousTeamRuns = Number(S.runs || 0);
     const bowler = bowlingStats(S.bowler);
     S.extras += total;
     S.extraDetail[extraType] += total;
     S.runs += total; S.partnershipRuns += total;
     if (extraType === "wide" || extraType === "noball") {
       bowler.runs += total;
-      if (total % 2 === 1) swapBatters();
+      // The first run is the automatic wide/no-ball penalty, not a run
+      // completed by the batters. Only completed runs can change the ends.
+      const completedRuns = Math.max(0, total - 1);
+      if (completedRuns % 2 === 1) swapBatters();
       S.events.push(`${extraType.toUpperCase()} — ${total}`);
       recordCurrentDelivery(`${extraType.toUpperCase()} ${total}`, total, false);
     } else {
@@ -1591,6 +1668,7 @@ body.theme-theme2 .fow-screen * {
       recordCurrentDelivery(`${extraType.toUpperCase()} ${total}`, total, false);
       await checkOver();
     }
+    await checkRunMilestone(previousTeamRuns);
     checkMatchResult();
     await save();
     render();
@@ -1704,6 +1782,38 @@ body.theme-theme2 .fow-screen * {
     render();
   };
 
+  window.goBackPage = function(){
+    if (history.length > 1) history.back();
+    else window.location.href = './index.html';
+  };
+
+  window.switchStrike = async function(){
+    if (!S.striker || !S.nonStriker) { alert("Select both striker and non-striker first."); return; }
+    swapBatters();
+    S.events.push(`STRIKE SWITCHED — ${S.striker} ON STRIKE`);
+    await save();
+    render();
+    toast(`STRIKER: ${S.striker}`);
+  };
+
+  window.copyOverlayLink = async function(){
+    const url = getDisplayUrl();
+    [$("overlayShareLink"), $("overlayShareLinkPanel")].filter(Boolean).forEach(el => el.value = url);
+    try {
+      await navigator.clipboard.writeText(url);
+      toast("LIVE OVERLAY LINK COPIED — PASTE INTO OBS / BROWSER SOURCE");
+    } catch (e) {
+      const field = $("overlayShareLink") || $("overlayShareLinkPanel");
+      if (field) { field.focus(); field.select(); document.execCommand("copy"); }
+      toast("SELECTED LIVE OVERLAY LINK — COPY IF NEEDED");
+    }
+  };
+
+  function updateOverlayLinkFields(){
+    const url = getDisplayUrl();
+    [$("overlayShareLink"), $("overlayShareLinkPanel")].filter(Boolean).forEach(el => el.value = url);
+  }
+
   function getDisplayUrl(){
     const params = new URLSearchParams();
     if (S.matchId) params.set("match", S.matchId);
@@ -1723,10 +1833,12 @@ body.theme-theme2 .fow-screen * {
     return url.href;
   }
   window.refreshDisplayFrame = function(){
+    updateOverlayLinkFields();
     const f=$("liveDisplayFrame");
     if(f) f.src=getDisplayUrl();
   };
   window.openDisplayScreen = function() {
+    updateOverlayLinkFields();
     const url=getDisplayUrl();
     const f=$("liveDisplayFrame"); if(f && f.src !== url) f.src=url;
     const w = window.open(url, "BRKLIVE19_DISPLAY");
@@ -2580,6 +2692,7 @@ body.theme-theme2 .fow-screen * {
 
   // ---- render ----
   function render() {
+    try { updateOverlayLinkFields(); } catch(e) {}
     applySelectedThemeColours();
     const customPreview = $("lowerPreview"); if (customPreview) customPreview.textContent = (S.customLower&&S.customLower.active) ? S.customLower.text : "Preview";
     const statusEl = $("status");
@@ -3780,3 +3893,55 @@ body.theme-theme2 #brkDataScreen .brkds-foot{
 }
 </style>
 
+
+<style id="brklive19-large-readable-buttons-no-horizontal-scroll">
+/* Larger, clearer controls while keeping every button inside its panel. */
+button, .btn, .theme, .close,
+.match-selector .btn,
+.brk-color-chip, .brk-picker-x, .brk-picker-done,
+#scorer button, #controls button, .controls button,
+.score-controls button, .scoring-controls button {
+  font-size: clamp(15px, 1.15vw, 18px) !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  min-height: 44px !important;
+  padding: 10px 9px !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+  max-width: 100% !important;
+}
+/* Main action grids use fixed columns, so they never need horizontal scrolling. */
+.g2, .g3, .g4, .btns, .themeGrid, .statsGrid {
+  width: 100% !important;
+  min-width: 0 !important;
+  overflow: visible !important;
+}
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.g4, .btns { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+.themeGrid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+.g2 > *, .g3 > *, .g4 > *, .btns > *, .themeGrid > * { min-width: 0 !important; }
+input, select, textarea, label { font-size: 16px !important; }
+.card h2 { font-size: 21px !important; }
+.mini { font-size: 14px !important; }
+.match-selector { min-width: 0 !important; }
+.match-selector select { min-width: 0 !important; font-size: 16px !important; }
+/* No sideways page movement; modal contents can still scroll vertically when necessary. */
+html, body { max-width: 100% !important; overflow-x: hidden !important; }
+.modalBox { overflow-x: hidden !important; }
+@media (max-width: 900px) {
+  .g4, .btns, .themeGrid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 600px) {
+  body { padding: 8px !important; }
+  .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .g3, .g4, .btns, .themeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  button, .btn, .theme, .close {
+    font-size: 15px !important;
+    min-height: 46px !important;
+    padding: 10px 7px !important;
+  }
+  .card { padding: 11px !important; margin: 9px 0 !important; }
+}
+</style>
