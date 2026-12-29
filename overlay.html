@@ -1707,16 +1707,18 @@ const firebaseConfig = {
 };
 
 let liveRef = null;
+let db = null;
 if (firebaseReady) {
   try {
     const app = initializeApp(firebaseConfig);
-    const db  = getDatabase(app);
+    db  = getDatabase(app);
     liveRef   = ref(db, "liveScore");
   } catch(e){ console.warn("Firebase init failed", e); }
 }
 
 const params   = new URLSearchParams(location.search);
 const urlTheme = params.get('theme') || '';
+const selectedMatchId = params.get("match") || params.get("matchId") || "";
 
 let bcOverlay = null, bcScorer = null;
 try { bcOverlay = new BroadcastChannel("BRKLIVE19_LIVE_OVERLAY"); } catch(e){}
@@ -2573,7 +2575,6 @@ function applyData(data){
 
 if (liveRef){
   try {
-    const selectedMatchId = new URLSearchParams(location.search).get("match") || new URLSearchParams(location.search).get("matchId") || "";
     if(!selectedMatchId) onValue(liveRef, snap => { const d = snap.val(); if (d) applyData(d); },
       err => console.warn("Firebase error:", err));
     if(selectedMatchId) onValue(ref(db,"liveScoreByMatch/"+encodeURIComponent(selectedMatchId)),snap=>{const d=snap.val();if(d && String(d.matchId||selectedMatchId)===String(selectedMatchId)) applyData(d);},err=>console.warn("Firebase match listener:",err));
