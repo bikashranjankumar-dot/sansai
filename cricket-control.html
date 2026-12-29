@@ -474,6 +474,7 @@ input,select,textarea{font-size:16px!important;padding:9px!important}
     <select id="matchSelector"></select>
     <button class="btn blue" onclick="loadSelectedMatch()">Load Match</button>
     <button class="btn good" onclick="refreshMatchList()">🔄 Refresh</button>
+    <button class="btn wick" onclick="deleteSelectedMatch()">🗑 DELETE MATCH</button>
   </div>
 </div>
 
@@ -1091,6 +1092,44 @@ input,select,textarea{font-size:16px!important;padding:9px!important}
   window.refreshMatchList = function() {
     populateMatchSelector();
     toast('Match list refreshed');
+  };
+
+  window.deleteSelectedMatch = function() {
+    const sel = $('matchSelector');
+    const id = sel ? String(sel.value || '') : '';
+    if (!id) { alert('Please select the match you want to delete.'); return; }
+
+    const matches = getAllMatches();
+    const match = matches.find(m => String(m.id) === id);
+    if (!match) { alert('Match not found in the saved match list.'); populateMatchSelector(); return; }
+
+    const label = `${match.teamAName || 'A'} vs ${match.teamBName || 'B'} (${match.matchType || 'T20'}) #${match.matchNo || '?'}`;
+    if (!confirm(`DELETE THIS MATCH?\\n\\n${label}\\n\\nThis removes it from this browser's match list and deletes its saved local scorer state. This action cannot be undone.`)) return;
+
+    localStorage.setItem('brklive_matches', JSON.stringify(matches.filter(m => String(m.id) !== id)));
+    [
+      'brklive19_match_state_' + id,
+      'brklive19_history_' + id,
+      'brklive19_match_' + id
+    ].forEach(key => { try { localStorage.removeItem(key); } catch(e) {} });
+
+    try {
+      const bridge = JSON.parse(localStorage.getItem('brklive19_score_bridge') || 'null');
+      if (bridge && String(bridge.matchId || '') === id) localStorage.removeItem('brklive19_score_bridge');
+    } catch(e) {}
+
+    if (String(currentMatchId || '') === id || String(S.matchId || '') === id) {
+      currentMatchId = '';
+      S = createDefaultState();
+      S.matchId = '';
+      ['brklive19_selected_match','brklive19_liveScore','brklive19_last_liveScore','brklive19_liveScore_tick']
+        .forEach(key => { try { localStorage.removeItem(key); } catch(e) {} });
+      saveNow();
+      render();
+    }
+
+    populateMatchSelector();
+    toast('Deleted match: ' + label);
   };
 
   window.loadSelectedMatch = function() {
