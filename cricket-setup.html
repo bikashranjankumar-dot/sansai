@@ -4,8 +4,19 @@
 const $=id=>document.getElementById(id);
 const DRAFT_KEY='brklive19_tournament_draft';
 function saveDraft(){const d={name:$('tournamentName').value,venue:$('venue').value,date:$('date').value};localStorage.setItem(DRAFT_KEY,JSON.stringify(d));}
-function restoreDraft(){try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||'{}');$('tournamentName').value=d.name||'';$('venue').value=d.venue||'';$('date').value=d.date||'';}catch(e){}}
+function restoreDraft(){
+  try{
+    const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||'{}');
+    const current=JSON.parse(localStorage.getItem('brklive19_current_tournament')||'{}');
+    $('tournamentName').value=d.name||current.name||'';
+    $('venue').value=d.venue||current.venue||'';
+    $('date').value=d.date||current.date||'';
+    saveDraft();
+  }catch(e){}
+}
+window.addEventListener('pageshow',restoreDraft);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)restoreDraft();});
 ['tournamentName','venue','date'].forEach(id=>$(id).addEventListener('input',saveDraft));
 restoreDraft();
-function next(){const name=$('tournamentName').value.trim(),venue=$('venue').value.trim();if(!name||!venue){alert('Enter tournament name and venue.');return}const previous=JSON.parse(localStorage.getItem('brklive19_current_tournament')||'null');const t={id:previous&&previous.name===name?'tournament_'+(previous.id||Date.now()):'tournament_'+Date.now(),name,venue,date:$('date').value||''};localStorage.setItem('brklive19_current_tournament',JSON.stringify(t));saveDraft();location.href='create-match.html'}
+function next(){const name=$('tournamentName').value.trim(),venue=$('venue').value.trim();if(!name||!venue){alert('Enter tournament name and venue.');return}const previous=JSON.parse(localStorage.getItem('brklive19_current_tournament')||'null');const t={id:previous&&previous.name===name?(previous.id||'tournament_'+Date.now()):'tournament_'+Date.now(),name,venue,date:$('date').value||''};localStorage.setItem('brklive19_current_tournament',JSON.stringify(t));saveDraft();location.href='create-match.html'}
 </script></body></html>
