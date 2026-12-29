@@ -473,7 +473,13 @@ input,select,textarea{font-size:16px!important;padding:9px!important}
 </div>
 <h1>🏏 BRKLIVE19 V4</h1>
 <div class="sub">Live Cricket Scorer • Auto‑Save to Firebase</div>
-  <div id="status" class="status ok">🟡 Initializing scorer…</div>
+  <div id="status" class="status ok">🟡 Checking Firebase admin login…</div>
+<div id="firebaseLoginPanel" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin:8px auto 12px;max-width:900px">
+  <input id="firebaseLoginEmail" type="email" autocomplete="username" placeholder="BRKLIVE19 admin email" style="flex:1;min-width:190px;padding:10px;border-radius:8px;border:1px solid #456;background:#101a2d;color:#fff">
+  <input id="firebaseLoginPassword" type="password" autocomplete="current-password" placeholder="Firebase account password" style="flex:1;min-width:190px;padding:10px;border-radius:8px;border:1px solid #456;background:#101a2d;color:#fff">
+  <button class="btn good" type="button" onclick="firebaseAdminSignIn()">🔐 SIGN IN</button>
+  <button class="btn dark" type="button" onclick="firebaseAdminSignOut()">SIGN OUT</button>
+</div>
 <!-- ===== MATCH SELECTOR ===== -->
 <div class="card">
   <div class="match-selector">
@@ -837,7 +843,7 @@ input,select,textarea{font-size:16px!important;padding:9px!important}
 <script type="module">
   // ---- Firebase imports ----
   let initializeApp, getDatabase, ref, set, onValue, get;
-  let getAuth, onAuthStateChanged;
+  let getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut;
   let firebaseReady = false;
   let firebaseUser = null;
   let firebaseAdminAuthorized = false;
@@ -854,6 +860,8 @@ input,select,textarea{font-size:16px!important;padding:9px!important}
     const firebaseAuth = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
     getAuth = firebaseAuth.getAuth;
     onAuthStateChanged = firebaseAuth.onAuthStateChanged;
+    signInWithEmailAndPassword = firebaseAuth.signInWithEmailAndPassword;
+    signOut = firebaseAuth.signOut;
     firebaseReady = true;
   } catch (e) {
     console.warn("Firebase unavailable; using local scorer storage.", e);
@@ -883,33 +891,65 @@ input,select,textarea{font-size:16px!important;padding:9px!important}
   const db = firebaseReady ? getDatabase(app) : null;
   const auth = firebaseReady ? getAuth(app) : null;
   const liveRef = firebaseReady && db ? ref(db, "liveScore") : null;
+  async function refreshFirebaseAdminStatus(user) {
+    firebaseUser = user || null;
+    firebaseAdminAuthorized = false;
+    const status = $("status");
+    if (!user) {
+      if (status) { status.textContent = "🔐 Sign in with your SANSAI Firebase admin email below"; status.className = "status"; }
+      return false;
+    }
+    try {
+      const adminSnap = await get(ref(db, "admins/" + user.uid));
+      firebaseAdminAuthorized = adminSnap.exists() && adminSnap.val() === true;
+      if (status) {
+        status.textContent = firebaseAdminAuthorized
+          ? "🟢 Firebase admin connected • Live sync ready"
+          : "⛔ Signed in, but this Firebase UID is not an authorised scorer admin";
+        status.className = firebaseAdminAuthorized ? "status ok" : "status";
+      }
+    } catch (err) {
+      console.error("BRKLIVE19 admin permission check failed:", err);
+      if (status) { status.textContent = "⚠️ Cannot check Firebase admin record. Check database rules."; status.className = "status"; }
+    }
+    return firebaseAdminAuthorized;
+  }
+
+  window.firebaseAdminSignIn = async function() {
+    if (!firebaseReady || !auth) { alert("Firebase SDK is not available. Refresh the page and try again."); return; }
+    const email = String($("firebaseLoginEmail")?.value || "").trim();
+    const password = String($("firebaseLoginPassword")?.value || "");
+    if (!email || !password) { alert("Enter your Firebase admin email and password."); return; }
+    const status = $("status");
+    if (status) { status.textContent = "🔐 Signing in to SANSAI Firebase…"; status.className = "status"; }
+    try {
+      const credential = await signInWithEmailAndPassword(auth, email, password);
+      await refreshFirebaseAdminStatus(credential.user);
+      if (!firebaseAdminAuthorized) alert("This account signed in, but its UID is not listed as an authorised admin in Realtime Database.");
+      else { $("firebaseLoginPassword").value = ""; }
+    } catch (err) {
+      console.error("Firebase sign-in failed:", err);
+      if (status) { status.textContent = "⛔ Firebase sign-in failed: " + (err.code || err.message); status.className = "status"; }
+      alert("Firebase sign-in failed: " + (err.code || err.message));
+    }
+  };
+
+  window.firebaseAdminSignOut = async function() {
+    if (!auth || !signOut) return;
+    try { await signOut(auth); } catch (err) { console.error("Firebase sign-out failed:", err); }
+  };
+
   if (firebaseReady && auth && db) {
     firebaseAuthReady = new Promise(resolve => {
+      let firstAuthState = true;
       onAuthStateChanged(auth, async user => {
-        firebaseUser = user || null;
-        firebaseAdminAuthorized = false;
-        if (user) {
-          try {
-            const adminSnap = await get(ref(db, "admins/" + user.uid));
-            firebaseAdminAuthorized = adminSnap.exists() && adminSnap.val() === true;
-          } catch (err) {
-            console.error("BRKLIVE19 admin permission check failed:", err);
-          }
-        }
-        const status = $("status");
-        if (status && !firebaseAdminAuthorized) {
-          status.textContent = user
-            ? "⛔ Firebase account is not an authorized scorer admin"
-            : "🔐 Sign in to BRKLIVE19 first, then reopen the scorer";
-          status.className = "status";
-        } else if (status && firebaseAdminAuthorized) {
-          status.textContent = "🟢 Firebase admin connected • Live sync ready";
-          status.className = "status ok";
-        }
-        resolve(firebaseAdminAuthorized);
+        const authorised = await refreshFirebaseAdminStatus(user);
+        if (firstAuthState) { firstAuthState = false; resolve(authorised); }
       }, err => {
         console.error("Firebase authentication state error:", err);
-        resolve(false);
+        const status = $("status");
+        if (status) { status.textContent = "⚠️ Firebase authentication error: " + (err.code || err.message); status.className = "status"; }
+        if (firstAuthState) { firstAuthState = false; resolve(false); }
       });
     });
   }
@@ -1484,7 +1524,7 @@ input,select,textarea{font-size:16px!important;padding:9px!important}
       // The per-match path is authoritative for overlays opened with ?match=<id>.
       const cloudWrites = [];
       if (firebaseReady && db) {
-        const isAdmin = await firebaseAuthReady;
+        const isAdmin = firebaseAdminAuthorized;
         if (!isAdmin || !firebaseUser) {
           const el = $("status");
           if (el) {
