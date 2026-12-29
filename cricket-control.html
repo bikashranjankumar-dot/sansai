@@ -1465,8 +1465,11 @@ input,select,textarea{font-size:16px!important;padding:9px!important}
       bowlers:JSON.parse(JSON.stringify(S.bowlers)),
       striker:S.striker, nonStriker:S.nonStriker, bowler:S.bowler,
       events:[...S.events], target:S.target, fallWickets:JSON.parse(JSON.stringify(S.fallWickets||[])), recentBalls:JSON.parse(JSON.stringify(S.recentBalls||[])),
+      currentOverBalls:JSON.parse(JSON.stringify(S.currentOverBalls||[])),
       innings:S.innings, battingTeam:S.battingTeam, bowlingTeam:S.bowlingTeam,
-      started:S.started, firstInnings:{...S.firstInnings}, partnershipRuns:S.partnershipRuns, partnershipBalls:S.partnershipBalls
+      started:S.started, firstInnings:JSON.parse(JSON.stringify(S.firstInnings||{})), partnershipRuns:S.partnershipRuns, partnershipBalls:S.partnershipBalls,
+      secondInningsStarted:S.secondInningsStarted, pendingSecondInnings:S.pendingSecondInnings,
+      history:[...(S.history||[])]
     }));
     if (S.history.length > 20) S.history.shift();
   }
@@ -1777,7 +1780,9 @@ input,select,textarea{font-size:16px!important;padding:9px!important}
     if (!S.history || !S.history.length) { alert("Nothing to undo."); return; }
     const snap = JSON.parse(S.history.pop());
     Object.assign(S, snap);
-    S.history = snap.history || [];
+    // Restore the complete previous state, including the earlier undo stack.
+    // Each additional UNDO therefore reverses exactly one earlier scoring action.
+    S.history = Array.isArray(snap.history) ? snap.history : [];
     await save();
     render();
   };
