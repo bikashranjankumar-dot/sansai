@@ -110,6 +110,13 @@ textarea{min-height:130px;resize:vertical}
 .match-selector label{font-weight:700;color:var(--cyan);margin:0;font-size:14px}
 .match-selector select{flex:1;min-width:200px;padding:8px;border-radius:8px;background:#121a2d;color:#fff;border:1px solid var(--line);font-size:14px}
 .match-selector .btn{flex:0 1 auto;padding:8px 18px;font-size:13px;width:auto}
+.saved-match-list{display:flex;flex-direction:column;gap:7px;margin-top:9px}
+.saved-match-row{display:flex;align-items:center;gap:10px;padding:9px 11px;background:#111b30;border:1px solid var(--line);border-radius:9px;min-width:0}
+.saved-match-name{flex:1;min-width:0;color:#f4f7ff;font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.saved-match-current{color:#31e6a1;font-size:11px;font-weight:800;margin-left:6px}
+.saved-match-delete{flex:0 0 auto!important;background:linear-gradient(135deg,#9f1239,#ef3340)!important;color:#fff!important;border:0!important;padding:7px 12px!important;border-radius:7px!important;font-weight:800!important;font-size:12px!important;width:auto!important}
+.saved-match-empty{padding:10px;color:#9ba9c4;font-size:12px}
+
 @media(max-width:650px){
   .g2,.g3{grid-template-columns:1fr}
   .g4{grid-template-columns:repeat(2,1fr)}
@@ -474,8 +481,8 @@ input,select,textarea{font-size:16px!important;padding:9px!important}
     <select id="matchSelector"></select>
     <button class="btn blue" onclick="loadSelectedMatch()">Load Match</button>
     <button class="btn good" onclick="refreshMatchList()">🔄 Refresh</button>
-    <button class="btn wick" onclick="deleteSelectedMatch()">🗑 DELETE MATCH</button>
   </div>
+  <div id="savedMatchList" class="saved-match-list" aria-label="Saved matches"></div>
 </div>
 
 <!-- ===== MATCH STATUS & CONTROLS ===== -->
@@ -1076,16 +1083,48 @@ input,select,textarea{font-size:16px!important;padding:9px!important}
   // ---- Populate match selector ----
   function populateMatchSelector() {
     const sel = $('matchSelector');
-    if (!sel) return;
     const matches = getAllMatches();
-    sel.innerHTML = '<option value="">-- Select a match --</option>';
+    if (sel) {
+      sel.innerHTML = '<option value="">-- Select a match --</option>';
+      matches.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.id;
+        const label = `${m.teamAName || 'A'} vs ${m.teamBName || 'B'} (${m.matchType || 'T20'}) #${m.matchNo || '?'}`;
+        opt.textContent = label;
+        if (currentMatchId === m.id) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    const list = $('savedMatchList');
+    if (!list) return;
+    list.replaceChildren();
+    if (!matches.length) {
+      const empty = document.createElement('div');
+      empty.className = 'saved-match-empty';
+      empty.textContent = 'No saved matches.';
+      list.appendChild(empty);
+      return;
+    }
     matches.forEach(m => {
-      const opt = document.createElement('option');
-      opt.value = m.id;
-      const label = `${m.teamAName || 'A'} vs ${m.teamBName || 'B'} (${m.matchType || 'T20'}) #${m.matchNo || '?'}`;
-      opt.textContent = label;
-      if (currentMatchId === m.id) opt.selected = true;
-      sel.appendChild(opt);
+      const row = document.createElement('div');
+      row.className = 'saved-match-row';
+      const name = document.createElement('div');
+      name.className = 'saved-match-name';
+      name.textContent = `${m.teamAName || 'A'} vs ${m.teamBName || 'B'} (${m.matchType || 'T20'}) #${m.matchNo || '?'}`;
+      if (String(currentMatchId || '') === String(m.id)) {
+        const current = document.createElement('span');
+        current.className = 'saved-match-current';
+        current.textContent = '● LOADED';
+        name.appendChild(current);
+      }
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'saved-match-delete';
+      del.textContent = '🗑 DELETE';
+      del.addEventListener('click', () => deleteMatchById(m.id));
+      row.append(name, del);
+      list.appendChild(row);
     });
   }
 
@@ -1094,17 +1133,15 @@ input,select,textarea{font-size:16px!important;padding:9px!important}
     toast('Match list refreshed');
   };
 
-  window.deleteSelectedMatch = function() {
-    const sel = $('matchSelector');
-    const id = sel ? String(sel.value || '') : '';
-    if (!id) { alert('Please select the match you want to delete.'); return; }
-
+  function deleteMatchById(matchId) {
+    const id = String(matchId || '');
+    if (!id) return;
     const matches = getAllMatches();
     const match = matches.find(m => String(m.id) === id);
     if (!match) { alert('Match not found in the saved match list.'); populateMatchSelector(); return; }
 
     const label = `${match.teamAName || 'A'} vs ${match.teamBName || 'B'} (${match.matchType || 'T20'}) #${match.matchNo || '?'}`;
-    if (!confirm(`DELETE THIS MATCH?\\n\\n${label}\\n\\nThis removes it from this browser's match list and deletes its saved local scorer state. This action cannot be undone.`)) return;
+    if (!confirm(`DELETE THIS MATCH?\\n\\n${label}\\n\\nThis removes it from this browser's saved match list and local scorer state. This action cannot be undone.`)) return;
 
     localStorage.setItem('brklive_matches', JSON.stringify(matches.filter(m => String(m.id) !== id)));
     [
@@ -1127,10 +1164,9 @@ input,select,textarea{font-size:16px!important;padding:9px!important}
       saveNow();
       render();
     }
-
     populateMatchSelector();
     toast('Deleted match: ' + label);
-  };
+  }
 
   window.loadSelectedMatch = function() {
     const sel = $('matchSelector');
