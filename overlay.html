@@ -2609,6 +2609,26 @@ window.addEventListener("storage", e=>{
 
 console.log("BROADCAST CHYRON overlay ready.");
 </script>
+
+<script>
+(function(){
+  const DESIGN_WIDTH = 1780;
+  const DESIGN_HEIGHT = 210;
+  function fitLowerThird(){
+    const wrap = document.querySelector("#lowerThird .ltWrap");
+    if(!wrap) return;
+    const availableWidth = Math.max(1, window.innerWidth - 32);
+    const availableHeight = Math.max(1, window.innerHeight - 20);
+    const scale = Math.min(1, availableWidth / DESIGN_WIDTH, availableHeight / DESIGN_HEIGHT);
+    wrap.style.setProperty("--brk-lt-scale", String(scale));
+  }
+  window.addEventListener("resize", fitLowerThird, {passive:true});
+  window.addEventListener("orientationchange", fitLowerThird, {passive:true});
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", fitLowerThird);
+  else fitLowerThird();
+  setTimeout(fitLowerThird, 250);
+})();
+</script>
 </body>
 </html>
 
@@ -2735,4 +2755,19 @@ console.log("BROADCAST CHYRON overlay ready.");
 #lowerThird .ltBottom .ltOver .ball{width:clamp(25px,2.4vw,40px)!important;height:clamp(25px,2.4vw,40px)!important;flex:0 0 auto!important;font-size:clamp(11px,.9vw,16px)!important}
 @media(max-width:1100px){#lowerThird .ltTop{height:94px!important;min-height:94px!important}#lowerThird .ltTop .ltTeam{min-width:125px!important;padding:0 10px!important}#lowerThird .ltTop .ltScore{min-width:145px!important;padding:0 12px 0 18px!important}#lowerThird .ltTop .ltCenter{min-width:190px!important;flex-basis:190px!important;padding:0 6px!important}#lowerThird .ltTop .ltTail{min-width:105px!important;padding:0 5px!important}#lowerThird .ltTop .ltBowlingTeam{min-width:95px!important;padding:0 8px!important}#lowerThird .ltBottom{height:66px!important;min-height:66px!important}#lowerThird .ltBottom .ltBat,#lowerThird .ltBottom .ltBowl{padding:0 8px!important;gap:5px!important}}
 @media(max-width:760px){#lowerThird .ltTop{height:auto!important;min-height:90px!important;flex-wrap:wrap!important}#lowerThird .ltTop .ltTeam,#lowerThird .ltTop .ltBowlingTeam{flex:1 1 20%!important;max-width:none!important}#lowerThird .ltTop .ltScore{flex:1 1 25%!important}#lowerThird .ltTop .ltCenter{order:5;flex:1 1 100%!important;min-width:100%!important;min-height:58px!important}#lowerThird .ltTop .ltTail{flex:1 1 20%!important}#lowerThird .ltBottom{height:auto!important;min-height:60px!important;flex-wrap:wrap!important}#lowerThird .ltBottom .ltBat,#lowerThird .ltBottom .ltBowl{flex:1 1 40%!important;min-height:42px!important}#lowerThird .ltBottom .ltOver{flex:1 1 100%!important;justify-content:center!important;min-height:42px!important}}
+/* BRKLIVE19 fixed broadcast geometry: preserve the 1920px design and scale uniformly */
+#lowerThird{left:50%!important;right:auto!important;width:1780px!important;margin-left:-890px!important;padding:0!important;justify-content:center!important;align-items:flex-end!important;overflow:visible!important}
+#lowerThird .ltWrap{width:1780px!important;min-width:1780px!important;max-width:none!important;flex:0 0 1780px!important;transform:scale(var(--brk-lt-scale,1))!important;transform-origin:bottom center!important}
+#lowerThird .ltTop{display:flex!important;flex-wrap:nowrap!important;width:1780px!important;height:112px!important;min-height:112px!important}
+#lowerThird .ltTop .ltTeam{flex:0 0 300px!important;width:300px!important;min-width:300px!important;max-width:300px!important}
+#lowerThird .ltTop .ltScore{flex:0 0 330px!important;width:330px!important;min-width:330px!important}
+#lowerThird .ltTop .ltCenter{flex:1 1 auto!important;width:auto!important;min-width:0!important;max-width:none!important}
+#lowerThird .ltTop .ltTail{flex:0 0 210px!important;width:210px!important;min-width:210px!important}
+#lowerThird .ltTop .ltBowlingTeam{flex:0 0 220px!important;width:220px!important;min-width:220px!important;max-width:220px!important}
+#lowerThird .ltBottom{display:flex!important;flex-wrap:nowrap!important;width:1780px!important;height:78px!important;min-height:78px!important}
+#lowerThird .ltBottom .ltBat{flex:0 0 300px!important;width:300px!important;min-width:300px!important}
+#lowerThird .ltBottom .ltBowl{flex:0 0 300px!important;width:300px!important;min-width:300px!important}
+#lowerThird .ltBottom .ltOver{flex:1 1 auto!important;min-width:0!important}
+#lowerThird .ltTop .ltTeam .tname,#lowerThird .ltTop .ltBowlingName,#lowerThird .ltBottom .ltBat .nm,#lowerThird .ltBottom .ltBowl .nm{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important}
+#lowerThird .ltTop .ltCenter .rotStat .v{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important}
 </style>
