@@ -2629,6 +2629,57 @@ console.log("BROADCAST CHYRON overlay ready.");
   setTimeout(fitLowerThird, 250);
 })();
 </script>
+
+<script>
+/* BRKLIVE19: fit the complete original lower-third design to the actual
+   browser/OBS viewport. Keep the 1780px layout intact; only scale uniformly. */
+(function () {
+  const DESIGN_WIDTH = 1780;
+  const DESIGN_HEIGHT = 190;
+  function fitBroadcastOverlay() {
+    const stage = document.getElementById("stage");
+    const lower = document.getElementById("lowerThird");
+    const wrap = lower && lower.querySelector(".ltWrap");
+    if (!stage || !lower || !wrap) return;
+    const width = stage.clientWidth || window.innerWidth || DESIGN_WIDTH;
+    const height = stage.clientHeight || window.innerHeight || 1080;
+    const safeWidth = Math.max(1, width - 24);
+    const safeHeight = Math.max(1, height - 24);
+    const scale = Math.min(1, safeWidth / DESIGN_WIDTH, safeHeight / DESIGN_HEIGHT);
+    wrap.style.setProperty("--brk-lt-scale", String(scale));
+    wrap.style.transform = "scale(" + scale + ")";
+    wrap.style.transformOrigin = "bottom center";
+    lower.style.left = "50%";
+    lower.style.right = "auto";
+    lower.style.width = DESIGN_WIDTH + "px";
+    lower.style.marginLeft = (-DESIGN_WIDTH / 2) + "px";
+  }
+  let scheduled = false;
+  function scheduleFit() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () {
+      scheduled = false;
+      fitBroadcastOverlay();
+    });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", scheduleFit, { once: true });
+  } else {
+    scheduleFit();
+  }
+  window.addEventListener("resize", scheduleFit, { passive: true });
+  window.addEventListener("orientationchange", scheduleFit, { passive: true });
+  if ("ResizeObserver" in window) {
+    const observer = new ResizeObserver(scheduleFit);
+    observer.observe(document.documentElement);
+    const stage = document.getElementById("stage");
+    if (stage) observer.observe(stage);
+  }
+  setTimeout(scheduleFit, 100);
+  setTimeout(scheduleFit, 500);
+})();
+</script>
 </body>
 </html>
 
