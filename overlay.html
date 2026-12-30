@@ -1973,7 +1973,8 @@ function paintRot(animate){
     + (sz === "mid"  ? " mid"  : "")
     + (sz === "long" ? " long" : "")
     + (it.hl ? " hl" : "")
-    + (it.promo ? " promo" : "");
+    + (it.promo ? " promo" : "")
+    + (it.k === "TOSS" ? " toss" : "");
 
   if (kEl.textContent !== it.k) kEl.textContent = it.k;
   if (vEl.textContent !== it.v) vEl.textContent = it.v;
@@ -2694,4 +2695,11 @@ console.log("BROADCAST CHYRON overlay ready.");
   #lowerThird .ltBowl{min-width:210px!important;padding:0 16px!important}
   #lowerThird .ltOver .ball{width:30px!important;height:30px!important;font-size:12px!important}
 }
+
+/* Keep the complete toss result visible in the rotating lower-third panel */
+#lowerThird .ltCenter{min-width:0!important}
+#lowerThird .ltCenter .rotStat{width:100%!important;max-width:100%!important;padding:7px 12px!important;top:0!important;overflow:visible!important}
+#lowerThird .ltCenter .rotStat .k{font-size:14px!important;letter-spacing:.2em!important;line-height:1.15!important}
+#lowerThird .ltCenter .rotStat .v.toss{display:block!important;width:100%!important;max-width:100%!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;word-break:normal!important;text-align:center!important;font-size:clamp(18px,1.55vw,29px)!important;line-height:1.18!important;letter-spacing:.01em!important}
+@media(max-width:1100px){#lowerThird .ltCenter .rotStat .v.toss{font-size:clamp(15px,2vw,21px)!important;line-height:1.15!important}#lowerThird .ltCenter .rotStat .k{font-size:11px!important}}
 </style>
