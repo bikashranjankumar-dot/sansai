@@ -1594,6 +1594,30 @@ html,body{
  #lowerThird .ltBottom{height:58px!important;min-height:58px!important}
 }
 </style>
+
+<style id="brklive19-lowerthird-height-text-upgrade">
+/* Slightly taller lower-third with larger, clearer broadcast typography. */
+#lowerThird .ltTop{height:104px!important;min-height:104px!important}
+#lowerThird .ltBottom{height:78px!important;min-height:78px!important}
+#lowerThird .ltTeam .tag{font-size:14px!important;letter-spacing:.2em!important}
+#lowerThird .ltTeam .tname{font-size:clamp(23px,1.85vw,33px)!important;line-height:1.08!important}
+#lowerThird .ltScore .runs{font-size:clamp(44px,3.25vw,60px)!important}
+#lowerThird .ltScore .ov{font-size:clamp(16px,1.3vw,23px)!important}
+#lowerThird .ltCenter .rotStat .k{font-size:clamp(12px,.95vw,16px)!important}
+#lowerThird .ltCenter .rotStat .v{font-size:clamp(21px,1.8vw,32px)!important;line-height:1.14!important}
+#lowerThird .ltCenter .rotStat .v.mid{font-size:clamp(18px,1.5vw,27px)!important}
+#lowerThird .ltCenter .rotStat .v.long{font-size:clamp(16px,1.25vw,23px)!important}
+#lowerThird .ltTail .chip{font-size:clamp(12px,.9vw,15px)!important;padding:9px 10px!important}
+#lowerThird .ltBowlingTag{font-size:11px!important;letter-spacing:.2em!important}
+#lowerThird .ltBowlingName{font-size:clamp(18px,1.4vw,25px)!important}
+#lowerThird .ltBottom .ltBat .nm,#lowerThird .ltBottom .ltBowl .nm{font-size:clamp(15px,1.15vw,20px)!important;line-height:1.1!important}
+#lowerThird .ltBottom .ltBat .st,#lowerThird .ltBottom .ltBowl .st{font-size:clamp(16px,1.2vw,21px)!important}
+#lowerThird .ltBottom .ltOver .ball{width:clamp(27px,2vw,37px)!important;height:clamp(27px,2vw,37px)!important;font-size:clamp(11px,.8vw,15px)!important}
+@media(max-width:700px){
+ #lowerThird .ltTop{height:98px!important;min-height:98px!important}
+ #lowerThird .ltBottom{height:70px!important;min-height:70px!important}
+}
+</style>
 </head>
 <body>
 <div id="stage">
@@ -2704,7 +2728,7 @@ console.log("BROADCAST CHYRON overlay ready.");
 
 <script>
 (function(){
- const BASE_W=1780, BASE_H=160;
+ const BASE_W=1780, BASE_H=205;
  function fitAll(){
   const stage=document.getElementById("stage"), wrap=document.querySelector("#lowerThird .ltWrap");
   if(!stage||!wrap)return;
