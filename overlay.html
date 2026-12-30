@@ -1541,6 +1541,22 @@ html,body{
 
 
 
+
+<style id="brklive19-responsive-original-lowerthird">
+/* Keep the original chyron proportions and fit the complete strip to the viewport. */
+#lowerThird{
+  left:0!important;right:0!important;width:100%!important;margin-left:0!important;
+  padding:0 16px 18px!important;overflow:visible!important;
+  display:flex!important;justify-content:center!important;align-items:flex-end!important;
+}
+#lowerThird .ltWrap{
+  width:1780px!important;min-width:1780px!important;max-width:none!important;
+  flex:0 0 1780px!important;transform:scale(var(--brk-lt-scale,1));
+  transform-origin:bottom center!important;
+}
+#lowerThird .ltTop{width:1780px!important;flex-wrap:nowrap!important}
+#lowerThird .ltBottom{width:1780px!important;flex-wrap:nowrap!important}
+</style>
 </head>
 <body>
 <div id="stage">
@@ -2615,5 +2631,38 @@ console.log("BROADCAST CHYRON overlay ready.");
 
 
 
+
+<script>
+/* Uniformly scale the complete original lower-third; never crop or rearrange panels. */
+(function(){
+  const DESIGN_WIDTH=1780;
+  const DESIGN_HEIGHT=160;
+  function fit(){
+    const stage=document.getElementById("stage");
+    const wrap=document.querySelector("#lowerThird .ltWrap");
+    if(!stage||!wrap)return;
+    const w=stage.clientWidth||window.innerWidth||DESIGN_WIDTH;
+    const h=stage.clientHeight||window.innerHeight||720;
+    const scale=Math.min(1,Math.max(.2,(w-24)/DESIGN_WIDTH),(h-24)/DESIGN_HEIGHT);
+    wrap.style.setProperty("--brk-lt-scale",String(scale));
+  }
+  let queued=false;
+  function schedule(){
+    if(queued)return;
+    queued=true;
+    requestAnimationFrame(function(){queued=false;fit();});
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",schedule,{once:true});
+  else schedule();
+  window.addEventListener("resize",schedule,{passive:true});
+  window.addEventListener("orientationchange",schedule,{passive:true});
+  if("ResizeObserver"in window){
+    const ro=new ResizeObserver(schedule);
+    ro.observe(document.documentElement);
+  }
+  setTimeout(schedule,150);
+  setTimeout(schedule,600);
+})();
+</script>
 </body>
 </html>
