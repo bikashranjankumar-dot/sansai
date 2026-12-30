@@ -1557,6 +1557,43 @@ html,body{
 #lowerThird .ltTop{width:1780px!important;flex-wrap:nowrap!important}
 #lowerThird .ltBottom{width:1780px!important;flex-wrap:nowrap!important}
 </style>
+
+<style id="brklive19-fit-all-lowerthird-data-v2">
+/* Responsive fit: preserve the red/white/black broadcast design while allocating room to every field. */
+#lowerThird{left:0!important;right:0!important;width:100%!important;margin:0!important;padding:0 12px 16px!important;overflow:visible!important;display:flex!important;justify-content:center!important;align-items:flex-end!important}
+#lowerThird .ltWrap{width:1780px!important;min-width:1780px!important;max-width:none!important;flex:0 0 1780px!important;transform:scale(var(--brk-lt-scale,.75));transform-origin:bottom center!important;gap:0!important}
+#lowerThird .ltTop{display:grid!important;grid-template-columns:20% 17% minmax(0,1fr) 17% 16%!important;width:1780px!important;height:88px!important;min-height:88px!important;align-items:stretch!important;overflow:visible!important}
+#lowerThird .ltTop>*{min-width:0!important;max-width:none!important}
+#lowerThird .ltTop .ltTeam{padding:0 18px!important;clip-path:polygon(0 0,100% 0,calc(100% - 24px) 100%,0 100%)!important}
+#lowerThird .ltTop .ltTeam .tag{font-size:12px!important;letter-spacing:.2em!important}
+#lowerThird .ltTop .ltTeam .tname{font-size:clamp(20px,1.55vw,28px)!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.05!important}
+#lowerThird .ltTop .ltScore{min-width:0!important;padding:0 18px 0 28px!important;gap:10px!important;clip-path:polygon(0 0,100% 0,calc(100% - 20px) 100%,20px 100%)!important}
+#lowerThird .ltTop .ltScore .runs{font-size:clamp(38px,2.9vw,54px)!important;white-space:nowrap!important}
+#lowerThird .ltTop .ltScore .ov{font-size:clamp(14px,1.15vw,20px)!important;white-space:nowrap!important}
+#lowerThird .ltTop .ltCenter{min-width:0!important;padding:0 18px!important;gap:8px!important;overflow:visible!important;clip-path:polygon(20px 0,100% 0,calc(100% - 20px) 100%,20px 100%)!important}
+#lowerThird .ltTop .ltCenter .rotStat{width:100%!important;min-width:0!important;max-width:100%!important;top:0!important;padding:4px!important;overflow:visible!important}
+#lowerThird .ltTop .ltCenter .rotStat .k{font-size:clamp(10px,.8vw,14px)!important;white-space:normal!important;text-align:center!important}
+#lowerThird .ltTop .ltCenter .rotStat .v{font-size:clamp(18px,1.55vw,28px)!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;line-height:1.12!important;text-align:center!important}
+#lowerThird .ltTop .ltCenter .rotStat .v.mid{font-size:clamp(16px,1.3vw,24px)!important}
+#lowerThird .ltTop .ltCenter .rotStat .v.long{font-size:clamp(14px,1.1vw,20px)!important}
+#lowerThird .ltTop .ltCenter .rotStat .v.toss{white-space:pre-line!important}
+#lowerThird .ltTop .ltTail{min-width:0!important;padding:0 10px!important;gap:6px!important;justify-content:center!important}
+#lowerThird .ltTop .ltTail .chip{min-width:0!important;padding:7px 8px!important;font-size:clamp(10px,.75vw,13px)!important;white-space:normal!important;text-align:center!important;line-height:1.1!important}
+#lowerThird .ltTop .ltBowlingTeam{min-width:0!important;max-width:none!important;padding:0 12px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-end!important}
+#lowerThird .ltBowlingName{max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:right!important;font-size:clamp(15px,1.2vw,22px)!important;line-height:1.08!important}
+#lowerThird .ltBottom{display:grid!important;grid-template-columns:24% 26% 22% minmax(0,1fr)!important;width:1780px!important;height:64px!important;min-height:64px!important;margin-top:-1px!important;padding-top:0!important;align-items:stretch!important;overflow:visible!important}
+#lowerThird .ltBottom>*{min-width:0!important;max-width:none!important}
+#lowerThird .ltBottom .ltBat,#lowerThird .ltBottom .ltBowl{padding:0 16px!important;gap:10px!important;min-width:0!important}
+#lowerThird .ltBottom .ltBat .nm,#lowerThird .ltBottom .ltBowl .nm{min-width:0!important;max-width:none!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;font-size:clamp(13px,1vw,18px)!important;line-height:1.08!important}
+#lowerThird .ltBottom .ltBat .st,#lowerThird .ltBottom .ltBowl .st{font-size:clamp(14px,1vw,18px)!important;white-space:nowrap!important;margin-left:auto!important}
+#lowerThird .ltBottom .ltOver{min-width:0!important;overflow:visible!important;gap:clamp(3px,.45vw,8px)!important;padding:0 12px!important;justify-content:center!important}
+#lowerThird .ltBottom .ltOver .ball{width:clamp(24px,1.8vw,34px)!important;height:clamp(24px,1.8vw,34px)!important;flex:0 0 auto!important;font-size:clamp(10px,.7vw,13px)!important}
+@media(max-width:700px){
+ #lowerThird{padding:0 4px 8px!important}
+ #lowerThird .ltTop{height:88px!important;min-height:88px!important}
+ #lowerThird .ltBottom{height:58px!important;min-height:58px!important}
+}
+</style>
 </head>
 <body>
 <div id="stage">
@@ -2662,6 +2699,25 @@ console.log("BROADCAST CHYRON overlay ready.");
   }
   setTimeout(schedule,150);
   setTimeout(schedule,600);
+})();
+</script>
+
+<script>
+(function(){
+ const BASE_W=1780, BASE_H=160;
+ function fitAll(){
+  const stage=document.getElementById("stage"), wrap=document.querySelector("#lowerThird .ltWrap");
+  if(!stage||!wrap)return;
+  const w=stage.clientWidth||innerWidth||BASE_W, h=stage.clientHeight||innerHeight||720;
+  const scale=Math.min(1,(w-24)/BASE_W,(h-24)/BASE_H);
+  wrap.style.setProperty("--brk-lt-scale",String(Math.max(.18,scale)));
+ }
+ let raf=false;
+ function schedule(){if(raf)return;raf=true;requestAnimationFrame(()=>{raf=false;fitAll()})}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",schedule,{once:true});else schedule();
+ addEventListener("resize",schedule,{passive:true});addEventListener("orientationchange",schedule,{passive:true});
+ if("ResizeObserver"in window){const ro=new ResizeObserver(schedule);ro.observe(document.documentElement);const st=document.getElementById("stage");if(st)ro.observe(st)}
+ setTimeout(schedule,100);setTimeout(schedule,500);
 })();
 </script>
 </body>
