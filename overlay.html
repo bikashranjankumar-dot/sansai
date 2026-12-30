@@ -1932,8 +1932,8 @@ function rotItems(){
 
   if (S.tossWinner){
     const dec = String(S.tossDecision || "").toLowerCase();
-    const decTxt = dec === "bat" ? " • CHOSE TO BAT" : dec === "bowl" ? " • CHOSE TO BOWL" : "";
-    const tv = `${teamName(S.tossWinner)} WON THE TOSS${decTxt}`;
+    const decTxt = dec === "bat" ? "ELECTED TO BAT FIRST" : dec === "bowl" ? "ELECTED TO BOWL FIRST" : "DECISION NOT SET";
+    const tv = `${teamName(S.tossWinner)} WON THE TOSS\n${decTxt}`;
     items.push({ k:"TOSS", v: tv, size: rotSize(tv) });
   } else {
     items.push({ k:"TOSS", v:"NOT AVAILABLE", size:"mid" });
@@ -2702,4 +2702,10 @@ console.log("BROADCAST CHYRON overlay ready.");
 #lowerThird .ltCenter .rotStat .k{font-size:14px!important;letter-spacing:.2em!important;line-height:1.15!important}
 #lowerThird .ltCenter .rotStat .v.toss{display:block!important;width:100%!important;max-width:100%!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;word-break:normal!important;text-align:center!important;font-size:clamp(18px,1.55vw,29px)!important;line-height:1.18!important;letter-spacing:.01em!important}
 @media(max-width:1100px){#lowerThird .ltCenter .rotStat .v.toss{font-size:clamp(15px,2vw,21px)!important;line-height:1.15!important}#lowerThird .ltCenter .rotStat .k{font-size:11px!important}}
+/* BRKLIVE19 dedicated two-line toss presentation */
+#lowerThird .ltTop .ltCenter{flex:1.65 1 0!important;min-width:230px!important;overflow:visible!important;padding:0 18px!important;clip-path:none!important}
+#lowerThird .ltTop .ltCenter .rotStat{width:100%!important;max-width:100%!important;min-width:0!important;top:0!important;gap:5px!important;padding:8px 10px!important;overflow:visible!important}
+#lowerThird .ltTop .ltCenter .rotStat .k{font-size:13px!important;letter-spacing:.18em!important;line-height:1.1!important}
+#lowerThird .ltTop .ltCenter .rotStat .v.toss{display:block!important;width:100%!important;max-width:100%!important;white-space:pre-line!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:break-word!important;word-break:normal!important;text-align:center!important;font-size:clamp(16px,1.45vw,25px)!important;line-height:1.22!important;letter-spacing:0!important}
+@media(max-width:900px){#lowerThird .ltTop .ltCenter{min-width:150px!important;flex:1.2 1 0!important;padding:0 8px!important}#lowerThird .ltTop .ltCenter .rotStat .k{font-size:10px!important}#lowerThird .ltTop .ltCenter .rotStat .v.toss{font-size:clamp(12px,2.1vw,17px)!important}}
 </style>
