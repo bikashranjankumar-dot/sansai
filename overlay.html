@@ -625,52 +625,52 @@ poll();setInterval(poll,500);
 function fit(){const s=$("stage");const scale=Math.min(innerWidth/1920,innerHeight/1080);s.style.transform=`scale(${scale})`;s.style.left=((innerWidth-1920*scale)/2)+"px";s.style.top=((innerHeight-1080*scale)/2)+"px";}
 addEventListener("resize",fit);fit();
 </script>
-<script type="module">
-/* BRKLIVE19 OBS FIX: read the same match-specific Firebase record as the scorer.
-   OBS Browser Source has a separate browser storage profile, so localStorage and
-   BroadcastChannel alone cannot deliver scorer updates to OBS. */
-(async function(){
-  const firebaseConfig = {
-    apiKey: "AIzaSyAfBhhZx9hIPKI8Za2TJZdk iQxwjM2HTMc".replace(" ",""),
-    authDomain: "sansai-a90b1.firebaseapp.com",
-    databaseURL: "https://sansai-a90b1-default-rtdb.firebaseio.com",
-    projectId: "sansai-a90b1",
-    storageBucket: "sansai-a90b1.firebasestorage.app",
-    messagingSenderId: "542127474004",
-    appId: "1:542127474004:web:d7567eb4ea50a14811f4c1",
-    measurementId: "G-ZN5WZ3W4K8"
-  };
+<script>
+/* BRKLIVE19 OBS live feed: Firebase Realtime Database REST listener.
+   This avoids ES-module/CDN compatibility issues in OBS Browser Source. */
+(function(){
   const params = new URLSearchParams(location.search);
   const matchId = params.get("match") || params.get("matchId") || "";
-  try {
-    const [appSdk, dbSdk] = await Promise.all([
-      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
-      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js")
-    ]);
-    const app = appSdk.initializeApp(firebaseConfig, "BRKLIVE19_OBS_OVERLAY");
-    const db = dbSdk.getDatabase(app);
-    const path = matchId
-      ? "liveScoreByMatch/" + encodeURIComponent(matchId)
-      : "liveScore";
-    dbSdk.onValue(dbSdk.ref(db, path), snapshot => {
-      const data = snapshot.val();
-      if (!data) {
-        console.warn("BRKLIVE19 overlay: waiting for Firebase match data at", path);
+  const database = "https://sansai-a90b1-default-rtdb.firebaseio.com";
+  const path = matchId
+    ? "/liveScoreByMatch/" + encodeURIComponent(matchId) + ".json"
+    : "/liveScore.json";
+  const url = database + path;
+  let lastUpdated = "";
+  let busy = false;
+  async function pull(){
+    if(busy) return;
+    busy = true;
+    try{
+      const response = await fetch(url + (url.includes("?") ? "&" : "?") + "cb=" + Date.now(), {
+        cache:"no-store",
+        headers:{"Accept":"application/json"}
+      });
+      if(!response.ok) throw new Error("Firebase HTTP " + response.status);
+      const data = await response.json();
+      if(!data || typeof data !== "object"){
+        console.warn("BRKLIVE19 OBS: no data at", url);
         return;
       }
-      if (matchId && String(data.matchId || "") !== String(matchId)) {
-        console.warn("BRKLIVE19 overlay: received a different match; ignored.");
+      if(matchId && String(data.matchId || "") !== matchId){
+        console.warn("BRKLIVE19 OBS: match ID mismatch", data.matchId, matchId);
         return;
       }
-      if (typeof window.receive === "function") window.receive(data);
-      else console.error("BRKLIVE19 overlay receiver is not ready.");
-    }, error => {
-      console.error("BRKLIVE19 overlay Firebase read failed:", error);
-    });
-    console.info("BRKLIVE19 overlay Firebase listener active:", path);
-  } catch (error) {
-    console.error("BRKLIVE19 overlay could not start Firebase listener:", error);
+      const stamp = String(data.updatedAt || data.overlayControlAt || JSON.stringify(data));
+      if(stamp !== lastUpdated){
+        lastUpdated = stamp;
+        if(typeof window.receive === "function") window.receive(data);
+        else console.error("BRKLIVE19 OBS: overlay receiver is unavailable");
+      }
+    }catch(error){
+      console.error("BRKLIVE19 OBS Firebase read error:", error);
+    }finally{
+      busy = false;
+    }
   }
+  pull();
+  setInterval(pull, 700);
+  console.info("BRKLIVE19 OBS REST listener started:", url);
 })();
 </script>
 </body></html>
