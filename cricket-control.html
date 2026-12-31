@@ -2867,7 +2867,7 @@ input,select,textarea{font-size:16px!important;padding:9px!important}
 
   // ---- Firebase listener ----
   // A selected match must never be overwritten by the legacy global record.
-  const selectedFirebaseMatchId = String(S.matchId || new URLSearchParams(location.search).get("match") || "");
+  const selectedFirebaseMatchId = String(S.matchId || new URLSearchParams(location.search).get("match") || new URLSearchParams(location.search).get("matchId") || "");
   const scorerReadRef = selectedFirebaseMatchId && liveMatchRef ? liveMatchRef(selectedFirebaseMatchId) : liveRef;
   if (scorerReadRef) {
     onValue(scorerReadRef, snapshot => {
@@ -2912,7 +2912,7 @@ input,select,textarea{font-size:16px!important;padding:9px!important}
   function loadMatchFromUrl() {
     const params = new URLSearchParams(window.location.search);
     const encoded = params.get("matchData");
-    const matchId = params.get("match");
+    const matchId = params.get("match") || params.get("matchId");
 
     let match = null;
 
