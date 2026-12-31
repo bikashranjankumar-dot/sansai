@@ -1,2754 +1,666 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BRKLIVE19 — Broadcast Chyron Overlay</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BRKLIVE19 Universal Cricket Broadcast Overlay</title>
 <style>
-/* ============================================================
-   BROADCAST NEWS CHYRON
-   ============================================================ */
-*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#041b43;--blue:#0758aa;--gold:#f5c52c;--cyan:#48d9ff;--red:#d71928;--white:#fff}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Arial,Helvetica,sans-serif}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:top left;color:#fff}
+.brand{position:absolute;right:42px;top:24px;font-size:55px;font-weight:1000;font-style:italic;letter-spacing:-2px;text-shadow:2px 4px 3px #00142c;transform-origin:right center;animation:fold 5.8s ease-in-out infinite}
+.brand span{color:#f2262e}.brand small{display:block;text-align:right;font-size:18px;letter-spacing:2px;background:#082a5a;border-right:6px solid #e51b2b;padding:5px 12px}
+@keyframes fold{0%,10%{opacity:0;transform:perspective(900px) rotateY(-88deg) rotateX(25deg) scale(.7)}25%,78%{opacity:1;transform:perspective(900px) rotateY(0) rotateX(0) scale(1)}90%,100%{opacity:0;transform:perspective(900px) rotateY(88deg) rotateX(-20deg) scale(.75)}}
+#live{position:absolute;left:36px;top:30px;display:flex;gap:12px;align-items:center;font-size:30px;font-weight:900;font-style:italic;text-shadow:2px 3px 5px #000}
+#live b{background:#d71928;border:2px solid #fff;border-radius:9px;padding:8px 17px;animation:pulse 1.3s infinite}
+@keyframes pulse{50%{filter:brightness(1.5);box-shadow:0 0 22px #ff2436}}
+#display{position:absolute;left:70px;right:70px;bottom:42px;height:225px;display:flex;align-items:stretch;filter:drop-shadow(0 9px 10px #00102b);opacity:1;transform:translateY(0);transition:opacity .22s,transform .22s}
+#display.hidden{opacity:0;transform:translateY(24px)}
+.shell{width:100%;height:100%;border:5px solid var(--gold);border-radius:25px;background:linear-gradient(180deg,#0754a4 0%,#052b68 48%,#03183f 100%);box-shadow:inset 0 4px 9px #8bd4ff,inset 0 -8px 15px #00102c;overflow:hidden;display:flex;flex-direction:column}
+.head{height:55px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 27px;background:linear-gradient(90deg,#00183d,#0a4d91,#00183d);border-bottom:3px solid var(--gold);font-size:25px;font-weight:1000;letter-spacing:1px;text-transform:uppercase}
+.head .tag{font-size:17px;color:#ffe38a}
+.body{flex:1;display:flex;align-items:center;justify-content:space-around;gap:12px;padding:15px 25px;min-height:0}
+.panel{flex:1;min-width:0;text-align:center;padding:9px 14px;border:2px solid #79bfff;border-radius:13px;background:linear-gradient(145deg,#0b4b8d,#041b48);box-shadow:inset 0 2px 7px #ffffff22}
+.label{font-size:16px;font-weight:900;color:#ffe38a;text-transform:uppercase;letter-spacing:1.4px;margin-bottom:6px}
+.value{font-size:30px;font-weight:1000;line-height:1.12;text-transform:uppercase;text-shadow:1px 3px 2px #00102a;overflow-wrap:anywhere}
+.sub{font-size:19px;font-weight:800;color:#dceeff;margin-top:6px;line-height:1.15}
+.scoreValue{font-size:48px;color:#ffe36a}
+.gold{color:#ffe36a}.red{color:#ff6974}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.item{min-width:0;border:2px solid #8abfff;border-radius:12px;background:linear-gradient(145deg,#0c4d91,#041a45);padding:10px 13px;text-align:center}
+.item b{display:block;color:#ffe36a;font-size:17px;margin-bottom:5px;text-transform:uppercase}
+.item strong{font-size:25px;line-height:1.12;overflow-wrap:anywhere}
+.item small{display:block;font-size:15px;color:#d8eaff;margin-top:4px}
+.table{width:100%;border-collapse:collapse;font-weight:800;text-align:center;font-size:20px}
+.table th{color:#ffe36a;background:#001b48;padding:7px;border-bottom:2px solid var(--gold)}
+.table td{padding:8px 7px;border-bottom:1px solid #79a9d8}
+.table tr:nth-child(even){background:#ffffff12}
+.notice{font-size:35px;font-weight:1000;text-align:center;text-transform:uppercase;color:#fff;text-shadow:2px 4px 4px #00102a}
+.notice .accent{color:#ffe36a}
+/* Event animation occupies the complete 1920px lower-third lane and temporarily replaces the score graphic. */
+#fx{position:absolute;left:0;right:auto;bottom:0;width:1920px;height:270px;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:100;overflow:hidden}
+.ballfx{position:relative;width:100%;min-width:0;height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px 90px 14px;border:7px solid #fff;border-left:0;border-right:0;border-radius:0;background:linear-gradient(105deg,#03183f 0%,#0758aa 48%,#03183f 100%);box-shadow:0 0 0 7px #f5c52c,0 0 55px #48d9ff,0 14px 20px #00102b;font-size:132px;line-height:1.0;font-weight:1000;font-style:italic;letter-spacing:5px;color:#fff;text-shadow:0 7px 0 #00112d,0 0 24px currentColor;animation:fxEntrance .75s cubic-bezier(.16,1.35,.4,1) both,fxExit .35s ease-in 1.85s forwards;pointer-events:none}
+.ballfx:before{content:"";position:absolute;inset:10px 20px;border:2px solid #ffffff99;pointer-events:none;box-shadow:inset 0 0 35px #ffffff24}
+.ballfx:after{content:attr(data-sub);display:block;margin-top:12px;font-size:30px;letter-spacing:9px;color:#ffe36a;text-shadow:2px 3px 3px #00102a}
+@keyframes fxEntrance{0%{opacity:0;transform:translateX(-110%) skewX(-18deg)}55%{opacity:1;transform:translateX(2%) skewX(3deg)}75%{transform:translateX(-.5%) skewX(0)}100%{opacity:1;transform:translateX(0) skewX(0)}}
+.ballfx.fx-four{color:#ffe45b;border-color:#fff2a8;background:linear-gradient(110deg,#073c86,#0b8bdb,#073c86)}
+.ballfx.fx-six{color:#fff;border-color:#a7f8ff;background:linear-gradient(110deg,#3b087c,#0d58c9,#4b0b9a);box-shadow:0 0 0 8px #42eaff,0 0 55px #b0faff,0 14px 20px #00102b}
+.ballfx.fx-wicket{color:#fff;border-color:#ffd0d0;background:linear-gradient(110deg,#64000a,#e21b2d,#64000a);box-shadow:0 0 0 8px #ffbd28,0 0 55px #ff253c,0 14px 20px #00102b}
+.ballfx.fx-hattrick{color:#fff;border-color:#fff0a0;background:linear-gradient(110deg,#5b087f,#c3158d,#5b087f);box-shadow:0 0 0 8px #ffcf36,0 0 60px #ff45d1,0 14px 20px #00102b}
+.ballfx.fx-runout{color:#fff;border-color:#c8ffdc;background:linear-gradient(110deg,#064b37,#0a9b63,#064b37);box-shadow:0 0 0 8px #ffe04b,0 0 55px #35ff9a,0 14px 20px #00102b}
+.ballfx.fx-freehit{color:#fff;border-color:#fff;background:linear-gradient(110deg,#8b3a00,#ff9d00,#8b3a00);box-shadow:0 0 0 8px #fff0a0,0 0 55px #ff9c26,0 14px 20px #00102b}
+@keyframes fxEntrance{0%{opacity:0;transform:translateY(150px) scale(.25) rotateX(65deg)}55%{opacity:1;transform:translateY(-12px) scale(1.12) rotateX(0)}75%{transform:translateY(0) scale(.96)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes fxExit{to{opacity:0;transform:translateY(90px) scale(.7)}}
+@media(prefers-reduced-motion:reduce){.brand,#live b,.ballfx{animation:none}}
 
-html,body{
-  width:100%;height:100%;overflow:hidden;
-  background:transparent;
-  font-family:'Helvetica Neue','Arial Narrow',Arial,sans-serif;
-  text-transform:uppercase;
-  letter-spacing:.02em;
-  -webkit-font-smoothing:antialiased;
-}
-#stage{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+/* Default mode: retain the original BRKLIVE19 lower-third broadcast design */
+#live{display:none} #scoreboard{display:none;position:absolute;left:0;bottom:0;width:1920px;height:205px;filter:drop-shadow(0 8px 7px #00132a)}
+#scoreboard .mainbar{position:absolute;left:0;top:0;width:1920px;height:119px;border:6px solid #efb91c;border-radius:28px;background:linear-gradient(180deg,#064da2,#001c50 88%);display:flex;align-items:center;padding:0 42px;gap:0;color:white;box-shadow:inset 0 4px 5px #7dc7ff}
+#scoreboard .team{width:315px;display:flex;align-items:center;gap:12px;font-size:34px;font-weight:900;font-style:italic}
+#scoreboard .team-meta{min-width:0;display:flex;flex-direction:column;gap:4px}
+#scoreboard .team-meta .short{font-size:30px;line-height:1;color:#fff}
+#scoreboard .team-meta .full{font-size:22px;line-height:1.05;font-style:normal;font-weight:900;color:#ffe38a;white-space:normal;overflow-wrap:anywhere;text-shadow:1px 2px 2px #00132a;max-width:175px}
+#scoreboard .team.right{justify-content:flex-end;width:245px;gap:10px}
+#scoreboard .team.right .team-meta{text-align:right;align-items:flex-end}
+#scoreboard .team.right .team-meta .full{max-width:155px;font-size:20px}
+#scoreboard .crest{width:88px;height:96px;flex:none;border:5px solid #f8c72b;border-radius:22px 22px 42px 42px;background:linear-gradient(135deg,#0a6ac3,#00163c);display:flex;align-items:center;justify-content:center;flex-direction:column;box-shadow:inset 0 0 0 4px #e8f3ff,0 4px 6px #00132a}
+#scoreboard .crest .ball{font-size:31px;line-height:34px}
+#scoreboard .crest strong{font-size:12px;line-height:1.05;text-align:center;max-width:76px;overflow-wrap:anywhere;background:#001b4c;padding:3px 4px;border-radius:4px}
+#scoreboard .score{height:107px;min-width:200px;background:linear-gradient(135deg,#ffe45a,#f4ad00);border:5px solid #ffe18a;border-radius:22px;color:#071b39;display:flex;align-items:center;justify-content:center;font-size:61px;font-weight:1000;font-style:italic;text-shadow:0 1px #fff}
+#scoreboard .overs{height:95px;min-width:130px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;font-style:italic;background:linear-gradient(135deg,#0d66bd,#052c71);border-radius:0 18px 18px 0}
+#scoreboard .batters{height:111px;flex:1;min-width:220px;margin-left:-5px;background:linear-gradient(#fff,#d9e1ec);color:#081a3a;border:4px solid #d8e6f8;border-radius:18px;display:flex;flex-direction:column;justify-content:center;padding:8px 18px;font-size:24px;font-weight:900;font-style:italic;overflow:hidden}
+#scoreboard .player{display:flex;justify-content:flex-start;align-items:center;gap:78px;padding:5px 0;border-bottom:1px solid #9ba9ba;white-space:nowrap}
+#scoreboard .player:last-child{border:0}
+#scoreboard .player b{font-size:27px;flex:none;margin-left:0}
+#scoreboard .bowler{height:104px;min-width:330px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(120deg,#4212a5,#090b66);border:4px solid #e8d9ff;border-radius:18px;font-size:25px;font-weight:900;font-style:italic;gap:10px}
+#scoreboard .bowler strong{font-size:28px;white-space:nowrap}
+#scoreboard .lower{display:none}
+#scoreboard .lower-info-row{display:flex;width:100%;height:78px;box-sizing:border-box;background:linear-gradient(100deg,#f5f8ff 0%,#e7edf8 49.7%,#26106b 50%,#10063b 100%);border:3px solid #d9a927;border-top:0;border-radius:0 0 18px 18px;overflow:hidden;box-shadow:0 7px 12px #0007}
+#scoreboard .lower .cycle-label{font-size:23px;color:#063b78;letter-spacing:.6px;white-space:nowrap}#scoreboard .lower .cycle-value{font-size:29px;color:#071b39;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:1450px}#scoreboard .lower .need{background:linear-gradient(#ef1b24,#a4000c);color:#fff;padding:12px 22px;border-radius:20px;font-size:23px;white-space:nowrap}
+#scoreboard .sep{height:45px;border-left:3px solid #13284a}
 
-:root{
-  --white:#ffffff;
-  --white-alt:#f4f4f6;
-  --ink:#0a0a0a;
-  --ink-soft:#3a3a3a;
-  --red:#d90429;
-  --red-dark:#8a0019;
-  --blue:#003566;
-  --blue-light:#0057b8;
-  --gray:#6b7280;
-  --gray-light:#d1d5db;
 
-  --font-display:'Helvetica Neue','Arial Narrow Bold','Impact',sans-serif;
-  --font-body:'Helvetica Neue','Segoe UI',Arial,sans-serif;
-  --font-mono:'SF Mono','Consolas','Courier New',monospace;
-
-  --shadow-panel:0 12px 34px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.5);
-  --shadow-bar:0 6px 18px rgba(0,0,0,.45);
-}
-
-/* ============================================================
-   ANIMATIONS
-   ============================================================ */
-@keyframes slideInLeft{
-  0%{transform:translateX(-130%) skewX(-8deg);opacity:0}
-  60%{transform:translateX(8px) skewX(2deg);opacity:1}
-  100%{transform:translateX(0) skewX(0);opacity:1}
-}
-@keyframes slideInRight{
-  0%{transform:translateX(130%) skewX(8deg);opacity:0}
-  60%{transform:translateX(-8px) skewX(-2deg);opacity:1}
-  100%{transform:translateX(0) skewX(0);opacity:1}
-}
-@keyframes slideInTop{
-  0%{transform:translateY(-140%);opacity:0}
-  70%{transform:translateY(10px);opacity:1}
-  100%{transform:translateY(0);opacity:1}
-}
-@keyframes slideInBottom{
-  0%{transform:translateY(140%);opacity:0}
-  70%{transform:translateY(-10px);opacity:1}
-  100%{transform:translateY(0);opacity:1}
-}
-@keyframes wipeLeft{
-  0%{clip-path:inset(0 100% 0 0)}
-  100%{clip-path:inset(0 0 0 0)}
-}
-@keyframes wipeRight{
-  0%{clip-path:inset(0 0 0 100%)}
-  100%{clip-path:inset(0 0 0 0)}
-}
-@keyframes fadeIn{0%{opacity:0}100%{opacity:1}}
-@keyframes fadeOut{0%{opacity:1}100%{opacity:0}}
-@keyframes slideOutLeft{0%{transform:translateX(0);opacity:1}100%{transform:translateX(-130%);opacity:0}}
-@keyframes slideOutRight{0%{transform:translateX(0);opacity:1}100%{transform:translateX(130%);opacity:0}}
-@keyframes slideOutTop{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-140%);opacity:0}}
-@keyframes slideOutBottom{0%{transform:translateY(0);opacity:1}100%{transform:translateY(140%);opacity:0}}
-@keyframes tickerScroll{
-  0%{transform:translateX(0)}
-  100%{transform:translateX(-50%)}
-}
-@keyframes redFlash{
-  0%,100%{background:#d90429}
-  50%{background:#ff1744}
-}
-@keyframes barFill{
-  0%{transform:scaleX(0);transform-origin:left}
-  100%{transform:scaleX(1);transform-origin:left}
-}
-@keyframes underlineDraw{
-  0%{transform:scaleX(0);transform-origin:left}
-  100%{transform:scaleX(1);transform-origin:left}
-}
-@keyframes letterReveal{
-  0%{opacity:0;transform:translateX(-8px)}
-  100%{opacity:1;transform:translateX(0)}
-}
-@keyframes childIn{to{opacity:1;transform:translateY(0)}}
-
-.stagger > *{opacity:0;transform:translateY(10px);animation:childIn .35s cubic-bezier(.22,1,.36,1) forwards}
-.stagger > *:nth-child(1){animation-delay:.04s}
-.stagger > *:nth-child(2){animation-delay:.08s}
-.stagger > *:nth-child(3){animation-delay:.12s}
-.stagger > *:nth-child(4){animation-delay:.16s}
-.stagger > *:nth-child(5){animation-delay:.20s}
-.stagger > *:nth-child(6){animation-delay:.24s}
-.stagger > *:nth-child(7){animation-delay:.28s}
-.stagger > *:nth-child(8){animation-delay:.32s}
-.stagger > *:nth-child(9){animation-delay:.36s}
-.stagger > *:nth-child(10){animation-delay:.40s}
-.stagger > *:nth-child(11){animation-delay:.44s}
-
-/* ============================================================
-   SCREEN WRAPPER
-   ============================================================ */
-.screen{position:absolute;opacity:0;pointer-events:none;will-change:transform,opacity}
-.screen.visible{opacity:1}
-.screen[data-anim="left"].visible{animation:slideInLeft .7s cubic-bezier(.22,1,.36,1) forwards}
-.screen[data-anim="right"].visible{animation:slideInRight .7s cubic-bezier(.22,1,.36,1) forwards}
-.screen[data-anim="top"].visible{animation:slideInTop .7s cubic-bezier(.22,1,.36,1) forwards}
-.screen[data-anim="bottom"].visible{animation:slideInBottom .7s cubic-bezier(.22,1,.36,1) forwards}
-.screen[data-anim="wipeLeft"].visible{animation:wipeLeft .65s cubic-bezier(.4,0,.2,1) forwards}
-.screen[data-anim="wipeRight"].visible{animation:wipeRight .65s cubic-bezier(.4,0,.2,1) forwards}
-.screen[data-anim="fade"].visible{animation:fadeIn .5s ease forwards}
-.screen.leaving[data-anim="left"]{animation:slideOutLeft .4s ease-in forwards}
-.screen.leaving[data-anim="right"]{animation:slideOutRight .4s ease-in forwards}
-.screen.leaving[data-anim="top"]{animation:slideOutTop .4s ease-in forwards}
-.screen.leaving[data-anim="bottom"]{animation:slideOutBottom .4s ease-in forwards}
-.screen.leaving{animation:fadeOut .3s ease forwards}
-
-/* ============================================================
-   1) LOWER THIRD — Broadcast split-strip
-   ============================================================ */
-#lowerThird{
-  left:0;right:0;bottom:0;
-  padding:0 24px 18px;
-  display:flex;justify-content:center;align-items:flex-end;
-}
-.ltWrap{
-  width:min(1780px,98%);
-  display:flex;flex-direction:column;gap:0;
-  filter:drop-shadow(0 16px 32px rgba(0,0,0,.65));
-}
-
-.ltTop{
-  display:flex;align-items:stretch;height:78px;
-  clip-path:polygon(0 0, 100% 0, 100% 100%, 28px 100%, 0 calc(100% - 28px));
-}
-
-.ltTeam{
-  display:flex;flex-direction:column;justify-content:center;
-  gap:2px;padding:0 28px 0 22px;
-  background:linear-gradient(135deg,var(--red) 0%,var(--red-dark) 100%);
-  color:#fff;
-  min-width:280px;
-  position:relative;
-  clip-path:polygon(0 0, 100% 0, calc(100% - 26px) 100%, 0 100%);
-  margin-right:-1px;
-}
-.ltTeam .tag{
-  font-family:var(--font-display);
-  font-size:11px;font-weight:800;letter-spacing:.32em;
-  color:rgba(255,255,255,.82);
-  margin-bottom:2px;
-}
-.ltTeam .tname{
-  font-family:var(--font-display);
-  font-size:26px;font-weight:900;letter-spacing:.02em;
-  color:#fff;line-height:1;
-  text-shadow:0 2px 4px rgba(0,0,0,.4);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  max-width:260px;
-}
-
-.ltScore{
-  display:flex;align-items:baseline;gap:14px;
-  padding:0 30px 0 40px;
-  background:var(--white);
-  color:var(--ink);
-  flex:0 0 auto;
-  min-width:240px;
-  clip-path:polygon(0 0, 100% 0, calc(100% - 26px) 100%, 26px 100%);
-  margin-left:-1px;
-  position:relative;
-}
-.ltScore:before{
-  content:"";position:absolute;left:8px;top:8px;bottom:8px;width:3px;
-  background:var(--red);
-}
-.ltScore .runs{
-  font-family:var(--font-display);
-  font-size:52px;font-weight:900;
-  line-height:1;letter-spacing:-.02em;
-  color:var(--ink);
-  font-variant-numeric:tabular-nums;
-}
-.ltScore .ov{
-  font-family:var(--font-mono);
-  font-size:20px;font-weight:700;
-  color:var(--gray);
-  letter-spacing:.04em;
-}
-
-.ltCenter{
-  flex:1;
-  display:flex;align-items:center;justify-content:center;
-  gap:44px;padding:0 28px;
-  background:var(--white-alt);
-  clip-path:polygon(26px 0, 100% 0, calc(100% - 26px) 100%, 26px 100%);
-  margin-left:-1px;
-  border-left:1px solid var(--gray-light);
-  border-right:1px solid var(--gray-light);
-  position:relative;
-  overflow:hidden;
-}
-
-.rotStat{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:4px;line-height:1;min-width:0;max-width:100%;
-  position:relative;top:-8px;
-}
-.rotStat .k{
-  font-family:var(--font-body);
-  font-size:10px;font-weight:800;letter-spacing:.24em;
-  color:var(--gray);white-space:nowrap;
-}
-.rotStat .v{
-  font-family:var(--font-display);
-  font-size:28px;font-weight:900;
-  color:var(--ink);
-  font-variant-numeric:tabular-nums;
-  line-height:1;letter-spacing:-.01em;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  max-width:100%;
-}
-.rotStat .v.mid{font-size:20px;letter-spacing:.01em}
-.rotStat .v.long{font-size:15px;letter-spacing:.02em}
-.rotStat .v.hl{color:var(--red);position:relative}
-.rotStat .v.hl:after{
-  content:"";position:absolute;left:0;right:0;bottom:-4px;height:2px;
-  background:var(--red);animation:underlineDraw .5s .15s both;
-}
-@keyframes rotIn{
-  0%{opacity:0;transform:translateX(-16px)}
-  100%{opacity:1;transform:translateX(0)}
-}
-.rotStat.rotIn{animation:rotIn .45s cubic-bezier(.22,1,.36,1) both}
-.rotBar{
-  position:absolute;left:0;right:0;top:0;height:3px;
-  background:rgba(0,0,0,.06);overflow:hidden;
-}
-.rotBar i{
-  display:block;height:100%;width:100%;
-  background:var(--red);transform-origin:left;transform:scaleX(0);
-}
-@keyframes rotProgress{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
-
-.ltTail{
-  display:flex;align-items:center;gap:10px;
-  padding:0 24px;
-  background:var(--ink);
-  color:#fff;
-  clip-path:polygon(0 0, 100% 0, 100% 100%, 0 100%, 26px 50%);
-  min-width:230px;
-  justify-content:flex-end;
-  margin-left:-1px;
-}
-.ltTail .chip{
-  font-family:var(--font-body);
-  font-size:11px;font-weight:800;letter-spacing:.14em;
-  padding:7px 12px;
-  background:rgba(255,255,255,.10);
-  color:#fff;
-  border:1px solid rgba(255,255,255,.28);
-  white-space:nowrap;
-}
-.ltTail .chip.hot{
-  background:var(--red);
-  border-color:var(--red);
-  color:#fff;
-}
-
-.ltBottom{
-  display:flex;align-items:center;
-  height:56px;
-  background:var(--white);
-  color:var(--ink);
-  clip-path:polygon(0 0, 100% 0, 100% 100%, 28px 100%, 0 calc(100% - 28px));
-  margin-top:-28px;
-  padding-top:4px;
-  border-top:3px solid var(--red);
-}
-
-.ltBat{
-  display:flex;align-items:center;gap:12px;
-  padding:0 22px;min-width:300px;
-  border-right:1px solid var(--gray-light);
-  position:relative;
-}
-.ltBat.b1:before{
-  content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;
-  background:var(--red);
-}
-.ltBat .dot{
-  width:10px;height:10px;
-  background:var(--red);
-  flex:0 0 auto;
-}
-.ltBat.b2 .dot{background:var(--blue)}
-.ltBat.b2:before{
-  content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;
-  background:var(--blue);
-}
-.ltBat .nm{
-  font-family:var(--font-body);
-  font-size:15px;font-weight:800;letter-spacing:.04em;
-  color:var(--ink);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  max-width:200px;
-}
-.ltBat .st{
-  font-family:var(--font-mono);
-  font-size:17px;font-weight:800;
-  color:var(--ink);
-  font-variant-numeric:tabular-nums;
-  margin-left:auto;
-}
-
-.ltBowl{
-  display:flex;align-items:center;gap:12px;
-  padding:0 22px;min-width:270px;
-  border-right:1px solid var(--gray-light);
-  position:relative;
-}
-.ltBowl:before{
-  content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;
-  background:var(--blue-light);
-}
-.ltBowl .nm{
-  font-family:var(--font-body);
-  font-size:15px;font-weight:800;
-  color:var(--ink);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  max-width:180px;
-}
-.ltBowl .st{
-  font-family:var(--font-mono);
-  font-size:16px;font-weight:800;
-  color:var(--ink);
-  font-variant-numeric:tabular-nums;
-  margin-left:auto;
-}
-
-.ltOver{
-  flex:1;
-  display:flex;align-items:center;justify-content:flex-end;
-  gap:8px;padding:0 22px;
-  background:var(--white-alt);
-}
-.ltOver .ball{
-  width:34px;height:34px;
-  display:flex;align-items:center;justify-content:center;
-  font-family:var(--font-mono);
-  font-size:13px;font-weight:900;
-  background:#e5e7eb;
-  color:var(--ink);
-  border:1px solid var(--gray-light);
-}
-.ltOver .ball.r4{background:var(--blue-light);color:#fff;border-color:var(--blue)}
-.ltOver .ball.r6{background:var(--red);color:#fff;border-color:var(--red-dark)}
-.ltOver .ball.w{background:#0a0a0a;color:#fff;border-color:#000}
-.ltOver .ball.wd,
-.ltOver .ball.nb{background:#f59e0b;color:var(--ink);border-color:#b45309}
-.ltOver .ball.dot{background:#f3f4f6;color:var(--gray)}
-.ltOver .ball.enter{animation:slideInRight .5s cubic-bezier(.22,1,.36,1) both}
-
-/* ============================================================
-   2) BANNER — TOP LEFT
-   ============================================================ */
-#bannerScreen{
-  left:0;top:0;right:0;
-  display:flex;justify-content:flex-start;align-items:flex-start;
-  padding:0;
-}
-.banner{
-  width:min(1000px,80%);
-  display:flex;align-items:stretch;
-  background:var(--red);
-  color:#fff;
-  clip-path:polygon(0 0, 100% 0, calc(100% - 44px) 100%, 0 100%);
-  box-shadow:var(--shadow-panel);
-  position:relative;
-  min-height:96px;
-  padding-right:54px;
-}
-.banner:before{
-  content:"";position:absolute;left:0;top:0;bottom:0;width:8px;
-  background:var(--ink);
-}
-.banner:after{
-  content:"";position:absolute;right:0;top:0;bottom:0;width:6px;
-  background:var(--ink);
-}
-.banner .ico{
-  width:96px;flex:0 0 auto;
-  display:flex;align-items:center;justify-content:center;
-  font-size:46px;
-  background:var(--ink);
-  color:#fff;
-}
-.banner .bcol{
-  display:flex;flex-direction:column;justify-content:center;
-  gap:4px;padding:14px 26px;
-  min-width:0;flex:1;
-}
-.banner .bcol .small{
-  font-family:var(--font-body);
-  font-size:11px;font-weight:900;letter-spacing:.42em;
-  color:rgba(255,255,255,.85);
-}
-.banner .bcol .big{
-  font-family:var(--font-display);
-  font-size:34px;font-weight:900;letter-spacing:.01em;
-  line-height:1.05;
-  color:#fff;
-  text-shadow:0 2px 4px rgba(0,0,0,.35);
-  word-break:break-word;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.banner .bcol .sub{
-  font-family:var(--font-body);
-  font-size:15px;font-weight:700;letter-spacing:.06em;
-  color:rgba(255,255,255,.92);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.banner.result{background:var(--ink)}
-.banner.result:before{background:var(--red)}
-.banner.result:after{background:var(--red)}
-.banner.result .bcol .big{color:#fff}
-
-/* ============================================================
-   3) TARGET — center
-   ============================================================ */
-#targetScreen{
-  left:0;right:0;top:50%;
-  transform:translateY(-50%);
-  display:flex;justify-content:center;align-items:center;
-}
-.targetBox{
-  width:min(1600px,94%);
-  padding:28px 48px;
-  background:var(--ink);
-  color:#fff;
-  clip-path:polygon(0 0, 100% 0, calc(100% - 34px) 100%, 34px 100%);
-  position:relative;
-  box-shadow:0 24px 60px rgba(0,0,0,.75);
-  text-align:center;
-  display:flex;flex-direction:column;gap:8px;
-}
-.targetBox:before{
-  content:"";position:absolute;left:0;top:0;bottom:0;width:10px;
-  background:var(--red);
-}
-.targetBox:after{
-  content:"";position:absolute;right:0;top:0;bottom:0;width:10px;
-  background:var(--red);
-}
-.targetBox .tlabel{
-  font-family:var(--font-body);
-  font-size:12px;font-weight:900;letter-spacing:.5em;
-  color:var(--red);
-}
-.targetBox .tmain{
-  font-family:var(--font-display);
-  font-size:clamp(32px,4.4vw,68px);
-  font-weight:900;line-height:1.05;letter-spacing:.01em;
-  color:#fff;
-  text-shadow:0 3px 6px rgba(0,0,0,.6);
-}
-.targetBox .tsub{
-  font-family:var(--font-body);
-  font-size:18px;font-weight:700;letter-spacing:.14em;
-  color:rgba(255,255,255,.72);
-}
-
-/* ============================================================
-   4) PLAYER DETAIL
-   ============================================================ */
-#playerDetailScreen{
-  right:0;top:50%;transform:translateY(-50%);
-  display:flex;justify-content:flex-end;align-items:center;
-  padding-right:24px;
-}
-.pdCard{
-  width:320px;
-  background:var(--white);
-  color:var(--ink);
-  clip-path:polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%);
-  box-shadow:var(--shadow-panel);
-  overflow:hidden;
-  display:flex;flex-direction:column;
-  border-left:6px solid var(--red);
-}
-.pdHead{
-  display:flex;align-items:center;gap:12px;
-  padding:14px 18px;
-  background:var(--ink);
-  color:#fff;
-  border-bottom:4px solid var(--red);
-}
-.pdHead .pic{
-  width:56px;height:56px;flex:0 0 auto;
-  display:flex;align-items:center;justify-content:center;
-  font-family:var(--font-display);
-  font-size:26px;font-weight:900;
-  background:var(--red);
-  color:#fff;
-}
-.pdHead .info{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
-.pdHead .role{
-  font-family:var(--font-body);
-  font-size:10px;font-weight:900;letter-spacing:.28em;
-  color:var(--red);
-}
-.pdHead .name{
-  font-family:var(--font-display);
-  font-size:20px;font-weight:900;letter-spacing:.01em;
-  color:#fff;line-height:1.05;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.pdStats{
-  display:grid;grid-template-columns:1fr 1fr;
-  gap:0;
-}
-.pdStats .cell{
-  display:flex;flex-direction:column;align-items:flex-start;
-  padding:12px 16px;
-  border-right:1px solid var(--gray-light);
-  border-bottom:1px solid var(--gray-light);
-  gap:2px;
-  background:var(--white);
-}
-.pdStats .cell:nth-child(even){border-right:0}
-.pdStats .k{
-  font-family:var(--font-body);
-  font-size:9px;font-weight:900;letter-spacing:.22em;
-  color:var(--gray);
-}
-.pdStats .v{
-  font-family:var(--font-display);
-  font-size:22px;font-weight:900;
-  color:var(--ink);
-  font-variant-numeric:tabular-nums;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  max-width:100%;
-}
-.pdStats .v.accent{color:var(--red)}
-
-/* ============================================================
-   5) FOW
-   ============================================================ */
-#fowScreen{
-  right:24px;top:24px;
-  display:flex;justify-content:flex-end;align-items:flex-start;
-}
-.fowCard{
-  width:min(720px,80%);
-  background:var(--white);
-  color:var(--ink);
-  clip-path:polygon(0 0, 100% 0, 100% 100%, 0 100%, 24px 50%);
-  box-shadow:var(--shadow-panel);
-  overflow:hidden;
-  border-right:6px solid var(--ink);
-}
-.fowHead{
-  display:flex;align-items:center;gap:14px;
-  padding:12px 20px 12px 34px;
-  background:var(--ink);
-  color:#fff;
-  border-bottom:3px solid var(--red);
-}
-.fowHead .ic{
-  width:38px;height:38px;flex:0 0 auto;
-  display:flex;align-items:center;justify-content:center;
-  font-size:20px;
-  background:var(--red);
-  color:#fff;
-}
-.fowHead .tt{
-  font-family:var(--font-display);
-  font-size:18px;font-weight:900;letter-spacing:.08em;
-  color:#fff;
-}
-.fowHead .sc{
-  margin-left:auto;
-  font-family:var(--font-display);
-  font-size:24px;font-weight:900;
-  color:var(--red);
-  font-variant-numeric:tabular-nums;
-}
-.fowRow{
-  display:grid;grid-template-columns:1fr 1fr 1fr;
-}
-.fowRow .cell{
-  padding:10px 14px;
-  display:flex;flex-direction:column;gap:3px;
-  border-right:1px solid var(--gray-light);
-  border-bottom:1px solid var(--gray-light);
-}
-.fowRow .cell:nth-child(3n){border-right:0}
-.fowRow .k{
-  font-family:var(--font-body);
-  font-size:9px;font-weight:900;letter-spacing:.22em;
-  color:var(--gray);
-}
-.fowRow .v{
-  font-family:var(--font-body);
-  font-size:15px;font-weight:800;
-  color:var(--ink);
-  line-height:1.2;
-  word-break:break-word;
-}
-
-/* ============================================================
-   6) PARTNERSHIP
-   ============================================================ */
-#partnershipScreen{
-  left:0;right:0;bottom:100px;
-  display:flex;justify-content:center;align-items:flex-end;
-}
-.psCard{
-  width:min(1200px,94%);
-  display:flex;align-items:stretch;
-  background:var(--white);
-  color:var(--ink);
-  clip-path:polygon(0 0, 100% 0, calc(100% - 26px) 100%, 26px 100%);
-  box-shadow:var(--shadow-panel);
-  border-top:5px solid var(--red);
-}
-.psCol{
-  flex:1;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:6px;padding:18px 14px;
-  border-right:1px solid var(--gray-light);
-}
-.psCol:last-child{border-right:0}
-.psCol.total{background:var(--ink);color:#fff}
-.psCol .k{
-  font-family:var(--font-body);
-  font-size:10px;font-weight:900;letter-spacing:.24em;
-  color:var(--gray);
-}
-.psCol.total .k{color:var(--red)}
-.psCol .nm{
-  font-family:var(--font-display);
-  font-size:18px;font-weight:900;
-  color:var(--ink);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  max-width:100%;
-}
-.psCol.total .nm{color:#fff}
-.psCol .st{
-  font-family:var(--font-display);
-  font-size:26px;font-weight:900;
-  color:var(--ink);
-  font-variant-numeric:tabular-nums;
-}
-.psCol.total .st{color:var(--red)}
-
-/* ============================================================
-   7) CUSTOM
-   ============================================================ */
-#customScreen{
-  left:0;right:0;bottom:80px;
-  display:flex;justify-content:center;align-items:flex-end;
-}
-.customBox{
-  width:min(1760px,96%);
-  padding:22px 48px;
-  background:var(--ink);
-  color:#fff;
-  clip-path:polygon(0 0, 100% 0, calc(100% - 28px) 100%, 28px 100%);
-  font-family:var(--font-display);
-  font-size:clamp(24px,2.8vw,44px);
-  font-weight:900;letter-spacing:.03em;
-  text-align:center;line-height:1.15;
-  box-shadow:var(--shadow-panel);
-  border-left:8px solid var(--red);
-  border-right:8px solid var(--red);
-  word-break:break-word;
-  position:relative;
-  overflow:hidden;
-}
-.customBox:before{
-  content:"";position:absolute;left:0;right:0;top:0;height:3px;
-  background:var(--red);
-  animation:barFill .8s cubic-bezier(.4,0,.2,1) both;
-}
-.customBox:after{
-  content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
-  background:var(--red);
-  animation:barFill .8s cubic-bezier(.4,0,.2,1) both;
-}
-
-/* ============================================================
-   8) FULL SCREEN
-   ============================================================ */
-#fullScreen{
-  inset:0;
-  display:flex;align-items:center;justify-content:center;
-  background:rgba(0,0,0,.78);
-}
-.fsWrap{
-  width:min(1720px,94%);
-  height:min(820px,88%);
-  background:var(--white);
-  color:var(--ink);
-  clip-path:polygon(0 0, calc(100% - 36px) 0, 100% 36px, 100% 100%, 36px 100%, 0 calc(100% - 36px));
-  box-shadow:0 30px 90px rgba(0,0,0,.75);
-  display:flex;flex-direction:column;
-  overflow:hidden;
-  transition:width .3s ease,height .3s ease;
-}
-#fullScreen.mode-xi .fsWrap{width:min(1560px,92%);height:min(830px,92%)}
-#fullScreen.mode-score .fsWrap{width:min(1820px,97%);height:min(830px,88%)}
-#fullScreen.mode-summary .fsWrap{width:min(1660px,95%);height:min(830px,88%)}
-
-.fsHead{
-  display:flex;align-items:center;gap:16px;
-  padding:14px 26px;
-  background:var(--ink);
-  color:#fff;
-  border-bottom:5px solid var(--red);
-  flex:0 0 auto;
-  position:relative;
-}
-.fsHead:before{
-  content:"";position:absolute;left:0;top:0;bottom:0;width:6px;
-  background:var(--red);
-}
-.fsHead .ic{
-  width:48px;height:48px;flex:0 0 auto;
-  display:flex;align-items:center;justify-content:center;
-  font-size:26px;
-  background:var(--red);
-  color:#fff;
-}
-.fsHead .fsTitles{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
-.fsHead .fsTour{
-  font-family:var(--font-body);
-  font-size:11px;font-weight:900;letter-spacing:.34em;
-  color:var(--red);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.fsHead .tt{
-  font-family:var(--font-display);
-  font-size:24px;font-weight:900;letter-spacing:.02em;
-  color:#fff;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  line-height:1;
-}
-.fsHead .sub{
-  margin-left:auto;
-  font-family:var(--font-mono);
-  font-size:14px;font-weight:700;
-  color:rgba(255,255,255,.8);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  max-width:44%;
-  flex:0 0 auto;
-}
-
-.fsBody{
-  flex:1;min-height:0;overflow:hidden;
-  padding:14px 18px;
-  display:flex;flex-direction:column;
-  background:var(--white-alt);
-}
-.fsGrid2{
-  display:grid;grid-template-columns:1fr 1fr;gap:16px;
-  flex:1;min-height:0;
-}
-.fsCol{
-  display:flex;flex-direction:column;min-height:0;
-  background:var(--white);
-  border:1px solid var(--gray-light);
-  overflow:hidden;
-}
-.fsCol .colHead{
-  padding:10px 18px;
-  background:var(--red);
-  color:#fff;
-  font-family:var(--font-display);
-  font-size:13px;font-weight:900;letter-spacing:.16em;
-  border-bottom:2px solid var(--ink);
-  flex:0 0 auto;
-}
-.fsCol .colBody{flex:1;min-height:0;overflow:hidden;padding:4px}
-
-/* XI rows */
-.xiBody{
-  flex:1;min-height:0;
-  display:flex;flex-direction:column;
-  padding:6px;gap:3px;
-}
-.xiItem{
-  flex:1 1 0;min-height:0;
-  display:flex;align-items:center;gap:12px;
-  padding:0 14px;
-  font-family:var(--font-body);
-  font-size:14px;font-weight:800;
-  color:var(--ink);
-  background:var(--white-alt);
-  border-left:4px solid var(--red);
-  line-height:1.1;
-  white-space:nowrap;overflow:visible;
-}
-.xiItem:nth-child(even){background:#eceff3;border-left-color:var(--blue)}
-.xiItem .no{
-  width:24px;height:24px;flex:0 0 auto;
-  display:flex;align-items:center;justify-content:center;
-  font-family:var(--font-mono);
-  font-size:11px;font-weight:900;
-  background:var(--ink);color:#fff;
-}
-.xiItem .nm{
-  flex:1;min-width:0;
-  overflow:visible;
-  text-overflow:clip;
-}
-
-/* ============================================================
-   SCORECARD TABLE
-   ============================================================ */
-.scTable{
-  width:100%;border-collapse:collapse;
-  font-size:13px;color:var(--ink);
-  table-layout:fixed;
-}
-.scTable th{
-  text-align:left;padding:7px 10px;
-  background:var(--ink);
-  font-family:var(--font-body);
-  font-size:10px;font-weight:900;letter-spacing:.18em;
-  color:var(--red);
-  border-bottom:2px solid var(--red);
-  white-space:nowrap;
-}
-.scTable td{
-  padding:6px 10px;font-weight:700;
-  color:var(--ink);
-  background:var(--white);
-  border-bottom:1px solid var(--gray-light);
-  line-height:1.15;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  font-family:var(--font-body);
-  font-size:13px;
-}
-
-/* --- Column widths: BATTER | DISMISSAL | R | B | 4s | 6s | SR --- */
-.scTable th:nth-child(1),.scTable td:nth-child(1){width:22%}
-.scTable th:nth-child(2),.scTable td:nth-child(2){width:30%}
-.scTable th:nth-child(3),.scTable td:nth-child(3){width:10%}
-.scTable th:nth-child(4),.scTable td:nth-child(4){width:10%}
-.scTable th:nth-child(5),.scTable td:nth-child(5){width:8%}
-.scTable th:nth-child(6),.scTable td:nth-child(6){width:8%}
-.scTable th:nth-child(7),.scTable td:nth-child(7){width:12%}
-
-.scTable tr:nth-child(even) td{background:var(--white-alt)}
-.scTable tr.out td{color:#a80020}
-.scTable tr.notout td{color:var(--ink)}
-
-/* numeric columns: right-aligned header AND data */
-.scTable th.num{text-align:right}
-.scTable td.num{
-  text-align:right;
-  font-family:var(--font-mono);
-  font-variant-numeric:tabular-nums;
-  font-weight:800;
-}
-
-/* dismissal cell styling */
-.scTable td.dismissal{
-  font-family:var(--font-body);
-  font-size:12px;
-  color:var(--gray);
-  font-weight:700;
-  letter-spacing:.01em;
-}
-.scTable tr.out td.dismissal{color:#8a0019;font-weight:800}
-.scTable tr.notout td.dismissal{color:#0f7a3a;font-weight:800}
-
-/* TOTAL row — fits inside the cell, runs number is loudest but contained */
-.scTable tr.total td{
-  background:var(--red)!important;
-  color:#fff!important;
-  font-weight:900;
-  border-top:0;
-  border-bottom:0;
-  padding:8px 10px;
-  font-family:var(--font-mono);
-  font-size:12.5px;
-  line-height:1.15;
-  vertical-align:middle;
-}
-.scTable tr.total td.dismissal{font-family:var(--font-body);color:#fff!important}
-.scTable tr.total td.big{
-  font-family:var(--font-display);
-  font-size:22px;
-  font-weight:900;
-  line-height:1;
-  letter-spacing:-.01em;
-  font-variant-numeric:tabular-nums;
-}
-.scTable tr.total td .ex{
-  font-family:var(--font-body);
-  font-size:10px;
-  font-weight:700;
-  letter-spacing:.12em;
-  opacity:.85;
-  margin-left:6px;
-  white-space:nowrap;
-}
-
-/* Bowling table — 5 columns */
-.scTable.bowlTable th:nth-child(1),.scTable.bowlTable td:nth-child(1){width:42%}
-.scTable.bowlTable th:nth-child(2),.scTable.bowlTable td:nth-child(2){width:14%}
-.scTable.bowlTable th:nth-child(3),.scTable.bowlTable td:nth-child(3){width:14%}
-.scTable.bowlTable th:nth-child(4),.scTable.bowlTable td:nth-child(4){width:14%}
-.scTable.bowlTable th:nth-child(5),.scTable.bowlTable td:nth-child(5){width:16%}
-
-/* ============================================================
-   MATCH SUMMARY
-   ============================================================ */
-.msWrap{display:flex;flex-direction:column;gap:14px;height:100%;min-height:0}
-.msScores{
-  display:grid;grid-template-columns:1fr auto 1fr;
-  gap:16px;align-items:stretch;flex:0 0 auto;
-}
-.msTeam{
-  background:var(--white-alt);
-  border-left:6px solid var(--ink);
-  padding:14px 22px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:4px;
-}
-.msTeam.active{
-  background:var(--ink);
-  color:#fff;
-  border-left-color:var(--red);
-}
-.msTeamName{
-  font-family:var(--font-body);
-  font-size:14px;font-weight:900;letter-spacing:.14em;
-  color:inherit;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  max-width:100%;
-}
-.msTeamScore{
-  font-family:var(--font-display);
-  font-size:34px;font-weight:900;line-height:1;
-  color:var(--red);
-  font-variant-numeric:tabular-nums;
-}
-.msTeam.active .msTeamScore{color:#fff}
-.msTeamOv{
-  font-family:var(--font-body);
-  font-size:10px;font-weight:900;letter-spacing:.24em;
-  color:var(--gray);
-}
-.msTeam.active .msTeamOv{color:rgba(255,255,255,.7)}
-.msVs{
-  font-family:var(--font-display);
-  font-size:24px;font-weight:900;letter-spacing:.14em;
-  color:var(--ink);
-  align-self:center;padding:0 12px;
-}
-.msGrid{
-  display:grid;grid-template-columns:1fr 1fr;gap:14px;
-  flex:1;min-height:0;
-}
-.msPanel{
-  background:var(--white);
-  border:1px solid var(--gray-light);
-  overflow:hidden;display:flex;flex-direction:column;min-height:0;
-}
-.msPanelHead{
-  padding:9px 16px;
-  background:var(--ink);
-  color:var(--red);
-  font-family:var(--font-display);
-  font-size:13px;font-weight:900;letter-spacing:.2em;
-  border-bottom:2px solid var(--red);
-  flex:0 0 auto;
-}
-.msPanelBody{flex:1;min-height:0;overflow:hidden;padding:4px}
-.msRow{
-  display:flex;justify-content:space-between;gap:10px;
-  padding:8px 14px;
-  font-family:var(--font-body);
-  font-size:14px;font-weight:800;
-  color:var(--ink);
-  border-bottom:1px solid var(--gray-light);
-  border-left:3px solid var(--red);
-  line-height:1.15;
-}
-.msRow:nth-child(even){background:var(--white-alt);border-left-color:var(--blue)}
-.msRow .msName{
-  flex:1;min-width:0;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-.msRow .msStat{
-  font-family:var(--font-mono);
-  color:var(--ink);
-  white-space:nowrap;
-  font-variant-numeric:tabular-nums;
-  font-weight:900;
-}
-.msResult{
-  padding:16px 24px;
-  background:var(--red);
-  color:#fff;
-  font-family:var(--font-display);
-  font-size:24px;font-weight:900;letter-spacing:.04em;
-  text-align:center;
-  clip-path:polygon(0 0, 100% 0, calc(100% - 24px) 100%, 24px 100%);
-  flex:0 0 auto;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-
-/* ============================================================
-   9) EVENT
-   ============================================================ */
-#eventScreen{
-  left:0;right:0;top:0;
-  display:flex;justify-content:center;align-items:flex-start;
-}
-.evCard{
-  width:min(1400px,96%);
-  padding:22px 60px 22px 80px;
-  background:var(--red);
-  color:#fff;
-  clip-path:polygon(0 0, 100% 0, calc(100% - 50px) 100%, 50px 100%);
-  display:flex;align-items:center;gap:26px;
-  box-shadow:0 20px 50px rgba(0,0,0,.7);
-  position:relative;
-  overflow:hidden;
-  animation:slideInTop .55s cubic-bezier(.22,1,.36,1) both;
-  min-height:110px;
-}
-.evCard:before{
-  content:"";position:absolute;left:0;top:0;bottom:0;width:10px;
-  background:var(--ink);
-  animation:redFlash 1.6s ease-in-out infinite;
-}
-.evCard:after{
-  content:"";position:absolute;right:0;top:0;bottom:0;width:10px;
-  background:var(--ink);
-}
-.evCard .ic{
-  font-size:64px;line-height:1;
-  flex:0 0 auto;
-  filter:drop-shadow(0 4px 10px rgba(0,0,0,.4));
-}
-.evCard .tx{
-  font-family:var(--font-display);
-  font-size:clamp(42px,5.4vw,90px);
-  font-weight:900;letter-spacing:.02em;line-height:1;
-  color:#fff;
-  text-shadow:0 3px 6px rgba(0,0,0,.4);
-  flex:1;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.evCard .sb{
-  font-family:var(--font-body);
-  font-size:18px;font-weight:900;letter-spacing:.32em;
-  color:rgba(255,255,255,.85);
-  flex:0 0 auto;
-  padding-left:20px;
-  border-left:2px solid rgba(255,255,255,.35);
-}
-.evCard.four{background:var(--blue)}
-.evCard.six{background:#5b00c4}
-.evCard.wicket{background:var(--ink)}
-.evCard.freehit{background:#f59e0b;color:var(--ink)}
-.evCard.freehit .tx{color:var(--ink);text-shadow:0 2px 4px rgba(255,255,255,.4)}
-.evCard.freehit .sb{color:var(--ink);border-left-color:rgba(0,0,0,.35)}
-.evCard.hattrick{background:#00864e}
-.evCard.runout{background:#ff6b00}
-
-/* Distinct full-screen broadcast celebration motion for each event */
-@keyframes fourBurst{0%{transform:translateX(-120%) skewX(-16deg) scale(.8);opacity:0}55%{transform:translateX(5%) skewX(3deg) scale(1.08);opacity:1}100%{transform:none;opacity:1}}
-@keyframes sixLaunch{0%{transform:translateY(110vh) scale(.25) rotate(-12deg);opacity:0}65%{transform:translateY(-10px) scale(1.12) rotate(3deg);opacity:1}100%{transform:none;opacity:1}}
-@keyframes wicketImpact{0%{transform:scale(1.7);opacity:0;filter:blur(12px)}45%{transform:scale(.92);opacity:1;filter:blur(0)}65%{transform:scale(1.06)}100%{transform:scale(1)}}
-@keyframes runoutSweep{0%{transform:translateX(120%) skewX(20deg);opacity:0}55%{transform:translateX(-4%) skewX(-3deg);opacity:1}100%{transform:none;opacity:1}}
-@keyframes freehitGlow{0%{transform:scale(.65);opacity:0;filter:brightness(2)}50%{transform:scale(1.12);opacity:1;filter:brightness(1.5)}100%{transform:scale(1);filter:brightness(1)}}
-@keyframes hattrickPulse{0%,100%{transform:scale(1)}25%{transform:scale(1.08) rotate(-1deg)}50%{transform:scale(.98) rotate(1deg)}75%{transform:scale(1.05)}}
-@keyframes milestonePop{0%{transform:translateY(-120%) scale(.65);opacity:0}60%{transform:translateY(12px) scale(1.12);opacity:1}100%{transform:none;opacity:1}}
-.evCard.four{animation:fourBurst .85s cubic-bezier(.2,.9,.2,1) both}
-.evCard.six{animation:sixLaunch .95s cubic-bezier(.2,.9,.2,1) both}
-.evCard.wicket{animation:wicketImpact .8s ease-out both}
-.evCard.runout{animation:runoutSweep .8s cubic-bezier(.2,.9,.2,1) both}
-.evCard.freehit{animation:freehitGlow .9s ease-out both}
-.evCard.hattrick{animation:hattrickPulse 1.1s ease-in-out both}
-.evCard.milestone{background:linear-gradient(100deg,#8b5cf6,#eab308,#ef4444);animation:milestonePop .95s cubic-bezier(.2,.9,.2,1) both}
-.evCard.milestone .tx{font-size:clamp(48px,7vw,112px);text-shadow:0 0 24px rgba(255,255,255,.7),0 4px 10px rgba(0,0,0,.5)}
-
-/* Waiting */
-#waiting{
-  position:absolute;left:50%;top:50%;
-  transform:translate(-50%,-50%);
-  padding:22px 40px;
-  background:var(--ink);
-  color:#fff;
-  clip-path:polygon(0 0, 100% 0, calc(100% - 20px) 100%, 20px 100%);
-  font-family:var(--font-display);
-  font-size:22px;font-weight:900;letter-spacing:.36em;
-  text-align:center;
-  border-left:6px solid var(--red);
-  border-right:6px solid var(--red);
-}
-#waiting .dot{
-  display:inline-block;width:12px;height:12px;
-  background:var(--red);margin:0 5px;
-  animation:fadeIn .8s ease-in-out infinite alternate;
-}
-#waiting .dot:nth-child(2){animation-delay:.15s}
-#waiting .dot:nth-child(3){animation-delay:.3s}
-
-.ltTeam .tag,
-.ltTeam .tname,
-.rotStat{
-  position:relative;
-  top:-8px;
-}
-
-@media(max-width:900px){
-  .ltTeam .tag,
-  .ltTeam .tname,
-  .rotStat{
-    top:-6px;
-  }
-}
-
-/* Responsive */
-@media(max-width:900px){
-  .ltTop{height:64px}
-  .ltTeam .tname{font-size:18px}
-  .ltTeam{padding:0 18px;min-width:200px}
-  .ltScore{padding:0 18px 0 26px;min-width:170px}
-  .ltScore .runs{font-size:36px}
-  .ltScore .ov{font-size:14px}
-  .ltCenter{gap:24px;padding:0 16px}
-  .rotStat .v{font-size:20px}
-  .rotStat .v.mid{font-size:15px}
-  .rotStat .v.long{font-size:12px}
-  .rotStat .k{font-size:9px;letter-spacing:.18em}
-  .ltBottom{height:48px}
-  .ltBat{padding:0 14px;min-width:200px}
-  .ltBat .nm{font-size:13px}
-  .ltBat .st{font-size:14px}
-  .ltBowl{padding:0 14px;min-width:180px}
-  .ltOver .ball{width:28px;height:28px;font-size:11px}
-  .banner .bcol .big{font-size:24px}
-  .banner .ico{width:72px;font-size:34px}
-  .pdCard{width:260px}
-  .pdStats .v{font-size:18px}
-  .fowCard{width:92%}
-  .fsGrid2{grid-template-columns:1fr}
-  .fowRow{grid-template-columns:1fr 1fr}
-  .targetBox .tmain{font-size:clamp(22px,5.5vw,40px)}
-  .scTable{font-size:10px}
-  .scTable th{padding:4px 5px;font-size:8px;letter-spacing:.12em}
-  .scTable td{padding:3px 5px;font-size:10px}
-  .scTable td.dismissal{font-size:9px}
-  .scTable tr.total td{font-size:10px;padding:6px 5px}
-  .scTable tr.total td.big{font-size:16px}
-  .scTable tr.total td .ex{font-size:8px;margin-left:4px}
-  .xiItem{font-size:12px;padding:0 10px}
-  .msScores{grid-template-columns:1fr}
-  .msGrid{grid-template-columns:1fr}
-  .evCard{padding:14px 30px 14px 44px;gap:16px;min-height:80px}
-  .evCard .ic{font-size:40px}
-  .evCard .sb{font-size:12px;padding-left:12px}
-}
-</style>
-
-<style id="brklive19-lower-third-digital-events">
-/* EVENT EFFECTS ARE DISPLAYED IN THE LOWER-THIRD SAFE AREA, NOT FULL SCREEN */
-#eventScreen{
-  left:0 !important; right:0 !important; top:auto !important; bottom:18px !important;
-  width:100% !important; height:auto !important; min-height:0 !important;
-  padding:0 2.2vw !important; box-sizing:border-box !important;
-  display:flex !important; justify-content:center !important; align-items:flex-end !important;
-  z-index:999 !important; pointer-events:none !important;
-}
-#eventScreen.visible{animation:none !important; opacity:1 !important;}
-#eventScreen.leaving{animation:ltEventOut .32s ease-in forwards !important;}
-#eventScreen .evCard{
-  width:min(1500px,96%) !important; min-height:104px !important; height:auto !important;
-  box-sizing:border-box !important; padding:15px 34px !important; gap:22px !important;
-  border-radius:5px !important; clip-path:none !important;
-  border:1px solid rgba(255,255,255,.55) !important;
-  background-color:#071526 !important;
-  box-shadow:0 0 0 2px rgba(0,220,255,.18),0 0 28px rgba(0,220,255,.45),0 12px 30px rgba(0,0,0,.65) !important;
-  position:relative !important; isolation:isolate !important; overflow:hidden !important;
-  transform-origin:center bottom !important;
-}
-#eventScreen .evCard:before{
-  content:"" !important; position:absolute !important; inset:0 !important;
-  width:auto !important; z-index:-1 !important; opacity:.42 !important;
-  background:repeating-linear-gradient(0deg,transparent 0 7px,rgba(255,255,255,.08) 8px,transparent 9px),
-             linear-gradient(105deg,transparent 0 35%,rgba(0,230,255,.22) 50%,transparent 65%) !important;
-  animation:ltScan 1.8s linear infinite !important;
-}
-#eventScreen .evCard:after{
-  content:"" !important; position:absolute !important; right:0 !important; top:0 !important; bottom:0 !important;
-  width:7px !important; background:#00eaff !important; box-shadow:0 0 18px #00eaff !important;
-}
-#eventScreen .evCard .ic{
-  font-size:clamp(36px,4.4vw,62px) !important; line-height:1 !important;
-  filter:drop-shadow(0 0 12px currentColor) !important; z-index:1 !important;
-}
-#eventScreen .evCard .tx{
-  font-family:var(--font-display,Arial Black,sans-serif) !important;
-  font-size:clamp(34px,5vw,76px) !important; font-weight:1000 !important;
-  letter-spacing:.08em !important; text-transform:uppercase !important;
-  color:#fff !important; text-shadow:0 0 8px currentColor,0 0 22px rgba(0,225,255,.8) !important;
-  z-index:1 !important;
-}
-#eventScreen .evCard .sb{
-  font-size:clamp(12px,1.35vw,19px) !important; letter-spacing:.22em !important;
-  color:#a9f8ff !important; border-left:2px solid rgba(0,238,255,.7) !important;
-  z-index:1 !important;
-}
-@keyframes ltScan{from{transform:translateX(-35%)}to{transform:translateX(35%)}}
-@keyframes ltEventOut{to{opacity:0;transform:translateY(24px)}}
-@keyframes ltFourDigital{0%{opacity:0;transform:translateX(-90%) skewX(-18deg);filter:brightness(2)}55%{opacity:1;transform:translateX(5%) skewX(3deg);filter:brightness(1.8)}100%{opacity:1;transform:none;filter:brightness(1)}}
-@keyframes ltSixDigital{0%{opacity:0;transform:translateY(90px) scale(.55);filter:brightness(2)}60%{opacity:1;transform:translateY(-10px) scale(1.08);filter:brightness(1.8)}100%{opacity:1;transform:none;filter:brightness(1)}}
-@keyframes ltWicketDigital{0%{opacity:0;transform:scaleX(.05);filter:brightness(3)}45%{opacity:1;transform:scaleX(1.08);filter:brightness(2)}70%{transform:scaleX(.96)}100%{opacity:1;transform:scaleX(1);filter:brightness(1)}}
-@keyframes ltRunoutDigital{0%{opacity:0;transform:translateX(100%);clip-path:inset(0 100% 0 0)}60%{opacity:1;transform:translateX(-3%);clip-path:inset(0 0 0 0)}100%{opacity:1;transform:none;clip-path:inset(0)}}
-@keyframes ltFreehitDigital{0%,100%{filter:brightness(1);box-shadow:0 0 12px #ffd700}50%{filter:brightness(2.1);box-shadow:0 0 42px #ffd700}}
-@keyframes ltHattrickDigital{0%{transform:translateY(30px) scale(.85);opacity:0}40%{transform:translateY(-5px) scale(1.04);opacity:1}60%{transform:translateY(2px) scale(.99)}100%{transform:none;opacity:1}}
-@keyframes ltMilestoneDigital{0%{opacity:0;transform:scale(.65);filter:brightness(2)}45%{opacity:1;transform:scale(1.07);filter:brightness(1.7)}100%{opacity:1;transform:scale(1);filter:brightness(1)}}
-#eventScreen .evCard.four{background:linear-gradient(105deg,#031b49,#006dba 55%,#00d9ff) !important;animation:ltFourDigital .72s cubic-bezier(.2,.9,.2,1) both !important}
-#eventScreen .evCard.six{background:linear-gradient(105deg,#23004d,#7400d8 55%,#e000ff) !important;animation:ltSixDigital .78s cubic-bezier(.2,.9,.2,1) both !important}
-#eventScreen .evCard.wicket{background:linear-gradient(105deg,#310008,#b00020 55%,#ff3155) !important;animation:ltWicketDigital .62s ease-out both !important}
-#eventScreen .evCard.runout{background:linear-gradient(105deg,#431400,#d94b00 55%,#ffb000) !important;animation:ltRunoutDigital .68s cubic-bezier(.2,.9,.2,1) both !important}
-#eventScreen .evCard.freehit{background:linear-gradient(105deg,#463000,#c28a00 55%,#ffe66b) !important;animation:ltFreehitDigital 1s ease-in-out 2 both !important}
-#eventScreen .evCard.hattrick{background:linear-gradient(105deg,#00351f,#008c55 55%,#35ffad) !important;animation:ltHattrickDigital .8s cubic-bezier(.2,.9,.2,1) both !important}
-#eventScreen .evCard.milestone{background:linear-gradient(105deg,#24105d,#8b35ff 45%,#f0b900) !important;animation:ltMilestoneDigital .9s cubic-bezier(.2,.9,.2,1) both !important}
-@media(max-width:700px){
- #eventScreen{bottom:8px !important;padding:0 8px !important}
- #eventScreen .evCard{width:100% !important;min-height:76px !important;padding:10px 14px !important;gap:10px !important}
- #eventScreen .evCard .ic{font-size:34px !important}
- #eventScreen .evCard .tx{font-size:clamp(24px,7vw,42px) !important;letter-spacing:.04em !important}
- #eventScreen .evCard .sb{font-size:10px !important;letter-spacing:.1em !important;padding-left:9px !important}
-}
-@media(prefers-reduced-motion:reduce){
- #eventScreen .evCard,#eventScreen .evCard:before{animation-duration:.01ms !important;animation-iteration-count:1 !important}
-}
-</style>
-
-<style id="brklive19-lower-third-hud-v2">
-/* ALTERNATE DESIGN: FUTURISTIC SPORTS HUD / DIGITAL SCORE STRIP */
-#eventScreen{
-  top:auto!important;bottom:16px!important;left:0!important;right:0!important;
-  height:auto!important;min-height:0!important;padding:0 2vw!important;
-  display:flex!important;justify-content:center!important;align-items:flex-end!important;
-  pointer-events:none!important;z-index:1000!important;
-}
-#eventScreen.visible{animation:none!important;opacity:1!important}
-#eventScreen.leaving{animation:hudExit .28s ease-in forwards!important}
-#eventScreen .evCard{
-  width:min(1500px,96%)!important;min-height:112px!important;
-  padding:13px 30px!important;gap:22px!important;box-sizing:border-box!important;
-  display:flex!important;align-items:center!important;position:relative!important;
-  overflow:hidden!important;isolation:isolate!important;clip-path:none!important;
-  border-radius:3px 22px 3px 22px!important;
-  background:linear-gradient(100deg,#050b18 0%,#10233b 48%,#07101e 100%)!important;
-  border:1px solid rgba(89,220,255,.75)!important;
-  box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 10px 35px #000b,0 0 24px #00c8ff55!important;
-}
-#eventScreen .evCard:before{
-  content:"";position:absolute!important;inset:0!important;width:auto!important;z-index:-1!important;
-  background:
-    linear-gradient(90deg,transparent 0 12%,#00eaff22 12.2% 12.5%,transparent 12.7% 100%),
-    repeating-linear-gradient(90deg,transparent 0 34px,#79eaff12 35px 36px),
-    repeating-linear-gradient(0deg,transparent 0 17px,#79eaff0c 18px 19px)!important;
-  animation:hudGrid 7s linear infinite!important;
-}
-#eventScreen .evCard:after{
-  content:"LIVE EVENT  //  BRKLIVE19";position:absolute!important;right:18px!important;top:8px!important;
-  bottom:auto!important;width:auto!important;height:auto!important;background:none!important;
-  color:#9ceeff!important;font:800 9px/1.2 Arial,sans-serif!important;letter-spacing:.22em!important;
-  text-shadow:0 0 8px #00dfff!important;opacity:.8!important;
-}
-#eventScreen .evCard .ic{
-  display:grid!important;place-items:center!important;flex:0 0 78px!important;height:78px!important;
-  font-size:48px!important;border:1px solid #7cecffaa!important;
-  background:linear-gradient(145deg,#1c4860aa,#071421ee)!important;
-  clip-path:polygon(0 0,78% 0,100% 22%,100% 100%,22% 100%,0 78%)!important;
-  filter:drop-shadow(0 0 10px #00dfff88)!important;z-index:1!important;
-}
-#eventScreen .evCard .tx{
-  flex:1!important;white-space:normal!important;overflow:visible!important;
-  font-family:Arial Black,Impact,sans-serif!important;
-  font-size:clamp(34px,5vw,74px)!important;font-weight:1000!important;
-  line-height:.95!important;letter-spacing:.075em!important;text-transform:uppercase!important;
-  color:#f4fdff!important;text-shadow:2px 2px 0 #12364a,0 0 16px #00dfffaa!important;
-  z-index:1!important;
-}
-#eventScreen .evCard .sb{
-  align-self:stretch!important;display:flex!important;align-items:center!important;
-  flex:0 0 auto!important;margin-top:12px!important;padding:0 8px 0 18px!important;
-  border-left:1px solid #69eaff88!important;color:#a7f4ff!important;
-  font:900 clamp(11px,1.3vw,17px)/1.2 Arial,sans-serif!important;
-  letter-spacing:.2em!important;text-align:right!important;z-index:1!important;
-}
-@keyframes hudGrid{from{transform:translateX(-20px)}to{transform:translateX(20px)}}
-@keyframes hudExit{to{opacity:0;transform:translateY(18px) skewX(-5deg)}}
-@keyframes hudFour{0%{opacity:0;transform:translateX(-60%) scaleX(.5);filter:brightness(2)}55%{opacity:1;transform:translateX(3%) scaleX(1.04);filter:brightness(1.8)}100%{opacity:1;transform:none;filter:brightness(1)}}
-@keyframes hudSix{0%{opacity:0;transform:translateY(65px) rotateX(65deg) scale(.7)}55%{opacity:1;transform:translateY(-6px) rotateX(0) scale(1.05)}100%{opacity:1;transform:none}}
-@keyframes hudWicket{0%{opacity:0;transform:translateX(12px);filter:contrast(3) brightness(3)}20%,45%,70%{opacity:1;transform:translateX(-7px);filter:contrast(2) brightness(1.8)}35%,60%,85%{transform:translateX(7px)}100%{opacity:1;transform:none;filter:none}}
-@keyframes hudRunout{0%{opacity:0;clip-path:inset(0 0 0 100%);transform:skewX(-14deg)}65%{opacity:1;clip-path:inset(0);transform:skewX(3deg)}100%{transform:none}}
-@keyframes hudFreehit{0%{opacity:0;transform:scaleY(.15);filter:brightness(2)}50%{opacity:1;transform:scaleY(1.08);filter:brightness(1.8)}100%{opacity:1;transform:scaleY(1);filter:none}}
-@keyframes hudHat{0%{opacity:0;transform:translateY(45px) scale(.8)}45%{opacity:1;transform:translateY(-5px) scale(1.04)}70%{transform:translateY(2px)}100%{opacity:1;transform:none}}
-@keyframes hudMilestone{0%{opacity:0;transform:scale(.55) rotate(-2deg);filter:brightness(2)}60%{opacity:1;transform:scale(1.06) rotate(1deg);filter:brightness(1.7)}100%{opacity:1;transform:none;filter:none}}
-#eventScreen .evCard.four{background:linear-gradient(100deg,#041a35,#075b91,#07101e)!important;animation:hudFour .7s cubic-bezier(.2,.9,.2,1) both!important}
-#eventScreen .evCard.six{background:linear-gradient(100deg,#210b45,#5725a8,#09101f)!important;animation:hudSix .78s cubic-bezier(.2,.9,.2,1) both!important}
-#eventScreen .evCard.wicket{background:linear-gradient(100deg,#300611,#9b102a,#100b19)!important;border-color:#ff476c!important;animation:hudWicket .72s steps(2,end) both!important}
-#eventScreen .evCard.runout{background:linear-gradient(100deg,#3b1805,#a94b08,#11101b)!important;border-color:#ffad48!important;animation:hudRunout .65s ease-out both!important}
-#eventScreen .evCard.freehit{background:linear-gradient(100deg,#42300a,#a57b12,#17120a)!important;border-color:#ffe27a!important;animation:hudFreehit .7s ease-out both!important}
-#eventScreen .evCard.hattrick{background:linear-gradient(100deg,#063c2d,#087d61,#071a19)!important;border-color:#65ffc5!important;animation:hudHat .8s cubic-bezier(.2,.9,.2,1) both!important}
-#eventScreen .evCard.milestone{background:linear-gradient(100deg,#29104e,#6e31a0,#b27b12)!important;border-color:#ffe58b!important;animation:hudMilestone .9s cubic-bezier(.2,.9,.2,1) both!important}
-#eventScreen .evCard.wicket .tx{color:#fff0f3!important;text-shadow:0 0 8px #ff315b,0 0 25px #ff315b!important}
-#eventScreen .evCard.six .tx{ text-shadow:0 0 8px #c38aff,0 0 24px #a855f7!important}
-#eventScreen .evCard.milestone .tx{font-size:clamp(36px,5.4vw,82px)!important;text-shadow:0 0 10px #ffe58b,0 0 26px #eab308!important}
-@media(max-width:700px){
- #eventScreen{bottom:8px!important;padding:0 7px!important}
- #eventScreen .evCard{width:100%!important;min-height:76px!important;padding:9px 12px!important;gap:10px!important;border-radius:2px 12px 2px 12px!important}
- #eventScreen .evCard .ic{flex-basis:48px!important;height:48px!important;font-size:30px!important}
- #eventScreen .evCard .tx{font-size:clamp(23px,6.5vw,40px)!important;letter-spacing:.035em!important}
- #eventScreen .evCard .sb{font-size:9px!important;letter-spacing:.08em!important;padding-left:8px!important}
- #eventScreen .evCard:after{font-size:7px!important;right:8px!important;top:5px!important}
-}
-</style>
-
-<style id="brklive19-attractive-lower-third-celebrations">
-/* CINEMATIC EVENT STRIP: temporarily replaces the score lower-third */
-#eventScreen{
-  position:absolute!important;left:0!important;right:0!important;top:auto!important;bottom:18px!important;
-  width:100%!important;height:auto!important;min-height:0!important;padding:0 2.5vw!important;
-  display:flex!important;justify-content:center!important;align-items:flex-end!important;
-  z-index:1001!important;pointer-events:none!important;
-}
-#eventScreen.visible{opacity:1!important;animation:none!important}
-#eventScreen.leaving{animation:brkEventOut .45s ease-in forwards!important}
-#eventScreen .evCard{
-  width:min(1500px,96%)!important;min-height:116px!important;box-sizing:border-box!important;
-  padding:14px 38px!important;gap:24px!important;display:flex!important;align-items:center!important;
-  position:relative!important;isolation:isolate!important;overflow:hidden!important;clip-path:none!important;
-  border-radius:12px 3px 12px 3px!important;border:1px solid rgba(255,255,255,.72)!important;
-  background:linear-gradient(100deg,#07182d,#103f69 55%,#061225)!important;
-  box-shadow:0 0 0 2px #ffffff14 inset,0 12px 32px #000a,0 0 35px #1edbff66!important;
-  transform-origin:center bottom!important;
-}
-#eventScreen .evCard:before{
-  content:"";position:absolute!important;inset:-30% -10%!important;width:auto!important;z-index:-1!important;
-  background:
-    radial-gradient(circle at 18% 50%,#ffffff66 0 2px,transparent 3px),
-    radial-gradient(circle at 70% 30%,#ffffff55 0 2px,transparent 3px),
-    linear-gradient(115deg,transparent 20%,#ffffff28 48%,transparent 58%),
-    repeating-linear-gradient(90deg,transparent 0 44px,#ffffff12 45px 47px);
-  background-size:130px 70px,170px 80px,220% 100%,auto!important;
-  animation:brkLightSweep 1.15s linear infinite!important;
-}
-#eventScreen .evCard:after{
-  content:"BRKLIVE19  •  MATCH MOMENT";position:absolute!important;right:16px!important;top:9px!important;
-  bottom:auto!important;width:auto!important;height:auto!important;background:none!important;
-  color:#e7fbff!important;font:900 9px/1 Arial,sans-serif!important;letter-spacing:.2em!important;
-  text-shadow:0 0 10px currentColor!important;opacity:.78!important;
-}
-#eventScreen .evCard .ic{
-  flex:0 0 84px!important;height:84px!important;display:grid!important;place-items:center!important;
-  font-size:56px!important;border-radius:50%!important;
-  border:2px solid #ffffffaa!important;background:radial-gradient(circle,#ffffff38,#ffffff08 68%)!important;
-  box-shadow:0 0 0 7px #ffffff12,0 0 28px #ffffff66,inset 0 0 20px #ffffff33!important;
-  filter:drop-shadow(0 5px 12px #0009)!important;z-index:1!important;
-}
-#eventScreen .evCard .tx{
-  flex:1!important;white-space:normal!important;overflow:visible!important;
-  font-family:Arial Black,Impact,sans-serif!important;font-size:clamp(36px,5.4vw,82px)!important;
-  line-height:.94!important;font-weight:1000!important;letter-spacing:.045em!important;
-  color:#fff!important;text-shadow:0 3px 0 #0008,0 0 14px #ffffff99,0 0 30px currentColor!important;
-  z-index:1!important;
-}
-#eventScreen .evCard .sb{
-  flex:0 0 auto!important;align-self:stretch!important;display:flex!important;align-items:center!important;
-  margin-top:14px!important;padding-left:20px!important;border-left:2px solid #ffffff88!important;
-  color:#fff!important;font:900 clamp(11px,1.4vw,19px)/1.2 Arial,sans-serif!important;
-  letter-spacing:.18em!important;text-align:right!important;z-index:1!important;
-}
-@keyframes brkLightSweep{0%{transform:translateX(-20%) skewX(-12deg);filter:brightness(.8)}50%{filter:brightness(1.7)}100%{transform:translateX(20%) skewX(-12deg);filter:brightness(1)}}
-@keyframes brkEventOut{to{opacity:0;transform:translateY(35px) scale(.96)}}
-@keyframes brkFour{0%{opacity:0;transform:translateX(-110%) skewX(-18deg) scale(.8)}45%{opacity:1;transform:translateX(4%) skewX(4deg) scale(1.04)}70%{transform:translateX(-2%) skewX(-1deg)}100%{opacity:1;transform:none}}
-@keyframes brkSix{0%{opacity:0;transform:translateY(120px) scale(.3) rotate(-7deg);filter:brightness(2.5)}55%{opacity:1;transform:translateY(-8px) scale(1.08) rotate(2deg);filter:brightness(1.7)}100%{opacity:1;transform:none;filter:brightness(1)}}
-@keyframes brkWicket{0%{opacity:0;transform:scaleX(.08) scaleY(1.3);filter:brightness(3)}35%{opacity:1;transform:scaleX(1.06) scaleY(.94);filter:brightness(2)}55%{transform:scaleX(.98) scaleY(1.04)}100%{opacity:1;transform:none;filter:brightness(1)}}
-@keyframes brkRunout{0%{opacity:0;transform:translateX(120%) skewX(-22deg)}60%{opacity:1;transform:translateX(-4%) skewX(4deg)}100%{opacity:1;transform:none}}
-@keyframes brkFreehit{0%{opacity:0;transform:scale(.7);filter:brightness(2)}45%{opacity:1;transform:scale(1.06);filter:brightness(1.8)}70%{transform:scale(.98)}100%{opacity:1;transform:scale(1);filter:brightness(1)}}
-@keyframes brkHattrick{0%{opacity:0;transform:translateY(-65px) rotateX(70deg)}55%{opacity:1;transform:translateY(5px) rotateX(0)}75%{transform:translateY(-3px)}100%{opacity:1;transform:none}}
-@keyframes brkMilestone{0%{opacity:0;transform:scale(.55) rotate(-3deg);filter:brightness(2.4)}50%{opacity:1;transform:scale(1.1) rotate(1deg);filter:brightness(1.8)}75%{transform:scale(.98)}100%{opacity:1;transform:scale(1);filter:brightness(1)}}
-#eventScreen .evCard.four{background:linear-gradient(105deg,#04204a,#087bc1 52%,#06172b)!important;border-color:#64eaff!important;animation:brkFour .85s cubic-bezier(.18,.9,.25,1) both!important}
-#eventScreen .evCard.six{background:linear-gradient(105deg,#26004e,#7b18cf 52%,#17062d)!important;border-color:#e5a4ff!important;animation:brkSix .9s cubic-bezier(.18,.9,.25,1) both!important}
-#eventScreen .evCard.wicket{background:linear-gradient(105deg,#33000b,#d20b35 52%,#26000b)!important;border-color:#ff829a!important;animation:brkWicket .8s ease-out both!important}
-#eventScreen .evCard.runout{background:linear-gradient(105deg,#3b1600,#ef6500 52%,#321100)!important;border-color:#ffc078!important;animation:brkRunout .8s cubic-bezier(.18,.9,.25,1) both!important}
-#eventScreen .evCard.freehit{background:linear-gradient(105deg,#4a3100,#e6ad13 52%,#3a2500)!important;border-color:#fff0a0!important;animation:brkFreehit .85s ease-out both!important}
-#eventScreen .evCard.hattrick{background:linear-gradient(105deg,#003a24,#08a86a 52%,#002b1d)!important;border-color:#8affca!important;animation:brkHattrick .9s cubic-bezier(.18,.9,.25,1) both!important}
-#eventScreen .evCard.milestone{background:linear-gradient(105deg,#25104f,#8b37c9 48%,#c18a10)!important;border-color:#fff0a0!important;animation:brkMilestone 1s cubic-bezier(.18,.9,.25,1) both!important}
-#eventScreen .evCard.milestone .tx{font-size:clamp(38px,5.8vw,88px)!important}
-@media(max-width:700px){
- #eventScreen{bottom:8px!important;padding:0 7px!important}
- #eventScreen .evCard{width:100%!important;min-height:76px!important;padding:9px 12px!important;gap:10px!important;border-radius:8px 2px 8px 2px!important}
- #eventScreen .evCard .ic{flex-basis:50px!important;height:50px!important;font-size:32px!important}
- #eventScreen .evCard .tx{font-size:clamp(22px,6.5vw,40px)!important;letter-spacing:.02em!important}
- #eventScreen .evCard .sb{font-size:9px!important;letter-spacing:.08em!important;padding-left:8px!important}
- #eventScreen .evCard:after{font-size:7px!important;right:8px!important;top:5px!important}
-}
-@media(prefers-reduced-motion:reduce){#eventScreen .evCard,#eventScreen .evCard:before{animation-duration:.01ms!important;animation-iteration-count:1!important}}
-</style>
-
-<style id="brklive19-pro-broadcast-event-v3">
-/* PROFESSIONAL EVENT TAKEOVER: scoreboard fully disappears, event gets the lower-third stage */
-#eventScreen{
- position:absolute!important;inset:auto 0 16px 0!important;height:auto!important;min-height:0!important;
- width:100%!important;padding:0 2vw!important;display:flex!important;justify-content:center!important;
- align-items:flex-end!important;z-index:2000!important;pointer-events:none!important;
-}
-#eventScreen.visible{opacity:1!important;animation:none!important}
-#eventScreen.leaving{animation:proEventExit .42s ease-in forwards!important}
-#eventScreen .evCard{
- width:min(1600px,97%)!important;min-height:132px!important;box-sizing:border-box!important;
- display:grid!important;grid-template-columns:112px minmax(0,1fr) auto!important;align-items:center!important;
- gap:24px!important;padding:18px 38px!important;position:relative!important;isolation:isolate!important;
- overflow:hidden!important;clip-path:polygon(0 0,97.5% 0,100% 50%,97.5% 100%,0 100%,1.5% 50%)!important;
- border:1px solid #ffffffa8!important;border-radius:0!important;
- background:linear-gradient(100deg,#07182b,#143e61 48%,#071323)!important;
- box-shadow:0 14px 38px #000c,0 0 0 3px #ffffff12 inset,0 0 35px #4adfff55!important;
-}
-#eventScreen .evCard:before{
- content:"";position:absolute!important;inset:0!important;width:auto!important;z-index:-1!important;
+/* Premium 3D multi-colour skin for controller information screens */
+#display .shell{
  background:
-  linear-gradient(105deg,transparent 0 35%,#ffffff38 48%,transparent 57%),
-  repeating-linear-gradient(90deg,transparent 0 54px,#ffffff10 55px 57px),
-  radial-gradient(ellipse at 50% 120%,#ffffff33,transparent 65%)!important;
- background-size:230% 100%,auto,100% 100%!important;
- animation:proLightPass 1.15s ease-in-out infinite!important;
+  radial-gradient(ellipse at 12% 0%,#fff7b8 0%,#f5c52c 11%,transparent 32%),
+  radial-gradient(ellipse at 88% 100%,#a45cff 0%,#5520a8 24%,transparent 48%),
+  linear-gradient(118deg,#073a83 0%,#0878ce 28%,#f4f7ff 50%,#6b39c8 72%,#17145b 100%);
+ border:6px solid #f7d84a;
+ border-radius:27px;
+ box-shadow:inset 0 5px 0 #fff,inset 0 -10px 18px #090d4a99,0 8px 0 #9b6a08,0 15px 24px #0009;
 }
-#eventScreen .evCard:after{
- content:"BRKLIVE19  |  BIG MOMENT";position:absolute!important;right:34px!important;top:10px!important;
- bottom:auto!important;width:auto!important;height:auto!important;background:none!important;
- color:#d9f7ff!important;font:900 9px/1 Arial,sans-serif!important;letter-spacing:.24em!important;
- text-shadow:0 0 10px currentColor!important;opacity:.8!important;
+#display .head{
+ color:#fff;
+ background:linear-gradient(100deg,#f5c52c 0%,#0756a8 22%,#fff 49%,#6c35bf 75%,#17145b 100%);
+ border-bottom:4px solid #ffe66b;
+ text-shadow:2px 3px 2px #071b4b,0 0 12px #fff8;
+ box-shadow:inset 0 3px 5px #fff;
 }
-#eventScreen .evCard .ic{
- width:96px!important;height:96px!important;display:grid!important;place-items:center!important;
- font-size:60px!important;flex:none!important;border-radius:50%!important;
- background:radial-gradient(circle at 35% 28%,#ffffff55,#ffffff08 68%)!important;
- border:2px solid #ffffffc9!important;box-shadow:0 0 0 7px #ffffff18,0 0 30px #ffffff88,inset 0 0 18px #ffffff44!important;
- filter:drop-shadow(0 6px 12px #0009)!important;z-index:1!important;
+#display .head .tag{
+ color:#fff4a8;
+ text-shadow:1px 2px 2px #160b55;
 }
-#eventScreen .evCard .tx{
- min-width:0!important;white-space:normal!important;overflow:visible!important;
- font-family:Arial Black,Impact,sans-serif!important;font-size:clamp(40px,6vw,92px)!important;
- font-weight:1000!important;line-height:.9!important;letter-spacing:.035em!important;
- text-transform:uppercase!important;color:#fff!important;
- text-shadow:0 3px 0 #0008,0 0 12px #ffffffaa,0 0 32px currentColor!important;z-index:1!important;
+#display .body{
+ background:linear-gradient(135deg,#ffffff18,#f8d94a18 42%,#a86aff22);
 }
-#eventScreen .evCard .sb{
- display:flex!important;align-items:center!important;align-self:stretch!important;flex:none!important;
- margin-top:18px!important;padding:0 0 0 22px!important;border-left:2px solid #ffffffa0!important;
- font:900 clamp(12px,1.4vw,20px)/1.25 Arial,sans-serif!important;letter-spacing:.16em!important;
- color:#fff!important;text-align:right!important;z-index:1!important;
+#display .panel,#display .item{
+ color:#fff;
+ background:
+  linear-gradient(145deg,#ffffff55 0%,transparent 24%),
+  linear-gradient(135deg,#0a68b8 0%,#102b75 43%,#52239b 100%);
+ border:2px solid #f7d84a;
+ box-shadow:inset 0 3px 5px #fff9,inset 0 -7px 10px #050b3d99,0 5px 0 #b47a0c,0 9px 12px #07102d99;
+ text-shadow:1px 2px 2px #07102d;
 }
-@keyframes proLightPass{0%{background-position:100% 0,0 0,0 0;filter:brightness(.9)}50%{filter:brightness(1.6)}100%{background-position:-120% 0,0 0,0 0;filter:brightness(1)}}
-@keyframes proEventExit{to{opacity:0;transform:translateY(24px) scale(.98);filter:blur(5px)}}
-@keyframes proFourIn{0%{opacity:0;transform:translateX(-110%) skewX(-16deg);filter:brightness(2)}65%{opacity:1;transform:translateX(3%) skewX(2deg);filter:brightness(1.7)}100%{opacity:1;transform:none;filter:none}}
-@keyframes proSixIn{0%{opacity:0;transform:translateY(130px) scale(.5) rotate(-4deg)}55%{opacity:1;transform:translateY(-10px) scale(1.08) rotate(1deg)}100%{opacity:1;transform:none}}
-@keyframes proWicketIn{0%{opacity:0;transform:scaleX(.03);filter:brightness(4)}35%{opacity:1;transform:scaleX(1.08);filter:brightness(2)}55%{transform:scaleX(.96)}100%{opacity:1;transform:scaleX(1);filter:none}}
-@keyframes proRunoutIn{0%{opacity:0;transform:translateX(120%) skewX(-20deg)}70%{opacity:1;transform:translateX(-3%) skewX(2deg)}100%{opacity:1;transform:none}}
-@keyframes proFreehitIn{0%{opacity:0;transform:scaleY(.1);filter:brightness(2.5)}55%{opacity:1;transform:scaleY(1.08);filter:brightness(1.8)}100%{opacity:1;transform:scaleY(1);filter:none}}
-@keyframes proHatIn{0%{opacity:0;transform:translateY(-100px) rotateX(75deg)}60%{opacity:1;transform:translateY(8px) rotateX(0)}100%{opacity:1;transform:none}}
-@keyframes proMilestoneIn{0%{opacity:0;transform:scale(.45) rotate(-4deg);filter:brightness(3)}60%{opacity:1;transform:scale(1.1) rotate(1deg);filter:brightness(1.7)}100%{opacity:1;transform:scale(1);filter:none}}
-#eventScreen .evCard.four{background:linear-gradient(100deg,#031a40,#087bc4 54%,#03172d)!important;border-color:#8cecff!important;animation:proFourIn .82s cubic-bezier(.18,.9,.25,1) both!important}
-#eventScreen .evCard.six{background:linear-gradient(100deg,#210044,#7620c8 54%,#17052c)!important;border-color:#edb4ff!important;animation:proSixIn .9s cubic-bezier(.18,.9,.25,1) both!important}
-#eventScreen .evCard.wicket{background:linear-gradient(100deg,#35000b,#c9002c 54%,#26000b)!important;border-color:#ff9bad!important;animation:proWicketIn .75s ease-out both!important}
-#eventScreen .evCard.runout{background:linear-gradient(100deg,#3b1600,#e45b00 54%,#2c1000)!important;border-color:#ffd09a!important;animation:proRunoutIn .78s cubic-bezier(.18,.9,.25,1) both!important}
-#eventScreen .evCard.freehit{background:linear-gradient(100deg,#463000,#d49a08 54%,#302000)!important;border-color:#fff0a4!important;animation:proFreehitIn .78s ease-out both!important}
-#eventScreen .evCard.hattrick{background:linear-gradient(100deg,#003b25,#079b65 54%,#002b1b)!important;border-color:#9affd4!important;animation:proHatIn .86s cubic-bezier(.18,.9,.25,1) both!important}
-#eventScreen .evCard.milestone{background:linear-gradient(100deg,#26104d,#8735c8 48%,#b98713)!important;border-color:#fff0a4!important;animation:proMilestoneIn .95s cubic-bezier(.18,.9,.25,1) both!important}
-#eventScreen .evCard.milestone .tx{font-size:clamp(42px,6.4vw,96px)!important}
-@media(max-width:700px){
- #eventScreen{bottom:8px!important;padding:0 6px!important}
- #eventScreen .evCard{width:100%!important;min-height:78px!important;grid-template-columns:52px minmax(0,1fr) auto!important;gap:10px!important;padding:10px 12px!important;clip-path:none!important}
- #eventScreen .evCard .ic{width:48px!important;height:48px!important;font-size:30px!important}
- #eventScreen .evCard .tx{font-size:clamp(22px,6vw,40px)!important;letter-spacing:.01em!important}
- #eventScreen .evCard .sb{font-size:9px!important;letter-spacing:.06em!important;padding-left:8px!important}
- #eventScreen .evCard:after{right:12px!important;top:4px!important;font-size:7px!important}
+#display .label,#display .item b{
+ color:#ffe66b;
+ text-shadow:1px 2px 2px #10184e,0 0 7px #fff5;
 }
-@media(prefers-reduced-motion:reduce){#eventScreen .evCard,#eventScreen .evCard:before{animation-duration:.01ms!important;animation-iteration-count:1!important}}
-</style>
-
-<style id="brklive19-batting-bowling-team-placement-v1">
-/* Lift the batting-team label/name slightly within its existing panel. */
-#lowerThird .ltTeam{padding-bottom:8px!important}
-/* Bowling team sits at the far-right corner of the lower-third strip. */
-#lowerThird .ltBowlingTeam{
-  margin-left:auto!important;align-self:stretch;flex:0 1 auto;min-width:150px;max-width:245px;
-  display:flex;flex-direction:column;justify-content:center;align-items:flex-end;
-  gap:4px;padding:0 20px 0 14px;position:relative;z-index:3;
-  background:linear-gradient(135deg,#101d2d 0%,#07101c 100%);
-  border-left:2px solid #e7b84b;box-shadow:inset 0 0 18px #ffffff0b;
-  clip-path:polygon(14px 0,100% 0,100% 100%,0 100%);
+#display .value,#display .item strong{
+ color:#fff;
+ text-shadow:2px 3px 0 #12265b,0 0 12px #ffffff77;
 }
-#lowerThird .ltBowlingTag{font:800 9px/1 Arial,sans-serif;letter-spacing:.24em;color:#e7b84b}
-#lowerThird .ltBowlingName{
-  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  color:#fff;font:900 clamp(12px,1.25vw,19px)/1.05 Arial,sans-serif;
-  letter-spacing:.035em;text-shadow:0 2px 5px #000b;text-align:right;
+#display .sub,#display .item small{
+ color:#f5f7ff;
+ text-shadow:1px 2px 2px #10184e;
 }
-@media(max-width:700px){
- #lowerThird{padding-left:5px!important;padding-right:5px!important}
- #lowerThird .ltTeam{min-width:0!important;padding-left:10px!important;padding-right:14px!important;padding-bottom:5px!important}
- #lowerThird .ltTeam .tname{font-size:clamp(14px,4vw,20px)!important;max-width:32vw!important}
- #lowerThird .ltBowlingTeam{min-width:82px;max-width:28vw;padding:0 8px 0 10px;gap:3px}
- #lowerThird .ltBowlingTag{font-size:7px;letter-spacing:.13em}
- #lowerThird .ltBowlingName{font-size:clamp(10px,3vw,14px)}
+#display .table{
+ color:#fff;
+ border:3px solid #f5d34c;
+ border-radius:12px;
+ overflow:hidden;
+ text-shadow:1px 2px 2px #07102d;
 }
-</style>
+#display .table th{
+ color:#071b4b;
+ background:linear-gradient(180deg,#fff8c9,#f5c52c);
+ text-shadow:0 1px #fff;
+ border-bottom:3px solid #fff;
+}
+#display .table td{
+ background:linear-gradient(90deg,#0758a8dd,#43208ddd);
+ border-bottom:1px solid #e6d8ff;
+}
+#display .table tr:nth-child(even) td{
+ background:linear-gradient(90deg,#f7faffee,#d9c8ffff);
+ color:#101d51;
+ text-shadow:none;
+}
+#display .notice{
+ color:#fff;
+ padding:15px 25px;
+ border:3px solid #ffe36a;
+ border-radius:18px;
+ background:linear-gradient(115deg,#0756a8,#fff 48%,#6c35bf);
+ -webkit-text-stroke:.4px #10235b;
+ text-shadow:2px 4px 0 #14275d,0 0 16px #fff;
+ box-shadow:inset 0 4px 7px #fff,0 6px 0 #a8790d,0 12px 18px #06102f99;
+}
+#display .notice .accent{color:#ffe45b;text-shadow:2px 3px 0 #17275b,0 0 10px #fff}
 
 
-
-
-<style id="brklive19-responsive-original-lowerthird">
-/* Keep the original chyron proportions and fit the complete strip to the viewport. */
-#lowerThird{
-  left:0!important;right:0!important;width:100%!important;margin-left:0!important;
-  padding:0 16px 18px!important;overflow:visible!important;
-  display:flex!important;justify-content:center!important;align-items:flex-end!important;
+/* PIXEL-STRUCTURED REFERENCE BANNER — matching the supplied BRKLIVE19 graphic */
+#display{left:18px;right:18px;bottom:42px;height:258px;filter:drop-shadow(0 14px 11px #0009)}
+#display .shell{position:relative;isolation:isolate;overflow:visible;border:0;border-radius:0;background:transparent;box-shadow:none}
+#display .shell:before{
+ content:"";position:absolute;z-index:-5;left:0;right:0;top:56px;bottom:17px;
+ background:
+  linear-gradient(135deg,transparent 0 4%,#f5c94b 4.2% 7%,transparent 7.2%),
+  linear-gradient(225deg,transparent 0 4%,#f5c94b 4.2% 7%,transparent 7.2%),
+  linear-gradient(180deg,#0b438c 0%,#07306b 55%,#041b40 100%);
+ border:4px solid #e5aa20;
+ clip-path:polygon(5.2% 0,94.8% 0,100% 20%,95% 100%,5% 100%,0 20%);
+ box-shadow:inset 0 4px 0 #9bcaff,inset 0 -14px 22px #000a;
 }
-#lowerThird .ltWrap{
-  width:1780px!important;min-width:1780px!important;max-width:none!important;
-  flex:0 0 1780px!important;transform:scale(var(--brk-lt-scale,1));
-  transform-origin:bottom center!important;
+#display .shell:after{
+ content:"";position:absolute;z-index:-4;left:2.2%;right:2.2%;top:48px;height:16px;
+ background:linear-gradient(180deg,#fff2a2 0%,#f8c52b 28%,#a96c0a 70%,#fff0a0 100%);
+ clip-path:polygon(3% 0,97% 0,100% 100%,0 100%);
+ box-shadow:0 0 13px #ffc52b;
 }
-#lowerThird .ltTop{width:1780px!important;flex-wrap:nowrap!important}
-#lowerThird .ltBottom{width:1780px!important;flex-wrap:nowrap!important}
-</style>
-
-<style id="brklive19-fit-all-lowerthird-data-v2">
-/* Responsive fit: preserve the red/white/black broadcast design while allocating room to every field. */
-#lowerThird{left:0!important;right:0!important;width:100%!important;margin:0!important;padding:0 12px 16px!important;overflow:visible!important;display:flex!important;justify-content:center!important;align-items:flex-end!important}
-#lowerThird .ltWrap{width:1780px!important;min-width:1780px!important;max-width:none!important;flex:0 0 1780px!important;transform:scale(var(--brk-lt-scale,.75));transform-origin:bottom center!important;gap:0!important}
-#lowerThird .ltTop{display:grid!important;grid-template-columns:20% 17% minmax(0,1fr) 17% 16%!important;width:1780px!important;height:88px!important;min-height:88px!important;align-items:stretch!important;overflow:visible!important}
-#lowerThird .ltTop>*{min-width:0!important;max-width:none!important}
-#lowerThird .ltTop .ltTeam{padding:0 18px!important;clip-path:polygon(0 0,100% 0,calc(100% - 24px) 100%,0 100%)!important}
-#lowerThird .ltTop .ltTeam .tag{font-size:12px!important;letter-spacing:.2em!important}
-#lowerThird .ltTop .ltTeam .tname{font-size:clamp(20px,1.55vw,28px)!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.05!important}
-#lowerThird .ltTop .ltScore{min-width:0!important;padding:0 18px 0 28px!important;gap:10px!important;clip-path:polygon(0 0,100% 0,calc(100% - 20px) 100%,20px 100%)!important}
-#lowerThird .ltTop .ltScore .runs{font-size:clamp(38px,2.9vw,54px)!important;white-space:nowrap!important}
-#lowerThird .ltTop .ltScore .ov{font-size:clamp(14px,1.15vw,20px)!important;white-space:nowrap!important}
-#lowerThird .ltTop .ltCenter{min-width:0!important;padding:0 18px!important;gap:8px!important;overflow:visible!important;clip-path:polygon(20px 0,100% 0,calc(100% - 20px) 100%,20px 100%)!important}
-#lowerThird .ltTop .ltCenter .rotStat{width:100%!important;min-width:0!important;max-width:100%!important;top:0!important;padding:4px!important;overflow:visible!important}
-#lowerThird .ltTop .ltCenter .rotStat .k{font-size:clamp(10px,.8vw,14px)!important;white-space:normal!important;text-align:center!important}
-#lowerThird .ltTop .ltCenter .rotStat .v{font-size:clamp(18px,1.55vw,28px)!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;line-height:1.12!important;text-align:center!important}
-#lowerThird .ltTop .ltCenter .rotStat .v.mid{font-size:clamp(16px,1.3vw,24px)!important}
-#lowerThird .ltTop .ltCenter .rotStat .v.long{font-size:clamp(14px,1.1vw,20px)!important}
-#lowerThird .ltTop .ltCenter .rotStat .v.toss{white-space:pre-line!important}
-#lowerThird .ltTop .ltTail{min-width:0!important;padding:0 10px!important;gap:6px!important;justify-content:center!important}
-#lowerThird .ltTop .ltTail .chip{min-width:0!important;padding:7px 8px!important;font-size:clamp(10px,.75vw,13px)!important;white-space:normal!important;text-align:center!important;line-height:1.1!important}
-#lowerThird .ltTop .ltBowlingTeam{min-width:0!important;max-width:none!important;padding:0 12px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-end!important}
-#lowerThird .ltBowlingName{max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:right!important;font-size:clamp(15px,1.2vw,22px)!important;line-height:1.08!important}
-#lowerThird .ltBottom{display:grid!important;grid-template-columns:24% 26% 22% minmax(0,1fr)!important;width:1780px!important;height:64px!important;min-height:64px!important;margin-top:-1px!important;padding-top:0!important;align-items:stretch!important;overflow:visible!important}
-#lowerThird .ltBottom>*{min-width:0!important;max-width:none!important}
-#lowerThird .ltBottom .ltBat,#lowerThird .ltBottom .ltBowl{padding:0 16px!important;gap:10px!important;min-width:0!important}
-#lowerThird .ltBottom .ltBat .nm,#lowerThird .ltBottom .ltBowl .nm{min-width:0!important;max-width:none!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;font-size:clamp(13px,1vw,18px)!important;line-height:1.08!important}
-#lowerThird .ltBottom .ltBat .st,#lowerThird .ltBottom .ltBowl .st{font-size:clamp(14px,1vw,18px)!important;white-space:nowrap!important;margin-left:auto!important}
-#lowerThird .ltBottom .ltOver{min-width:0!important;overflow:visible!important;gap:clamp(3px,.45vw,8px)!important;padding:0 12px!important;justify-content:center!important}
-#lowerThird .ltBottom .ltOver .ball{width:clamp(24px,1.8vw,34px)!important;height:clamp(24px,1.8vw,34px)!important;flex:0 0 auto!important;font-size:clamp(10px,.7vw,13px)!important}
-@media(max-width:700px){
- #lowerThird{padding:0 4px 8px!important}
- #lowerThird .ltTop{height:88px!important;min-height:88px!important}
- #lowerThird .ltBottom{height:58px!important;min-height:58px!important}
+#display .head{
+ position:relative;height:83px;flex:none;margin:7px 38px 0;padding:0 30px;
+ display:flex;align-items:center;justify-content:space-between;
+ background:transparent;border:0;border-radius:0;color:#fff;
+ font-size:25px;font-weight:1000;letter-spacing:1px;text-shadow:1px 3px 2px #00102c;box-shadow:none;
 }
-</style>
-
-<style id="brklive19-lowerthird-height-text-upgrade">
-/* Slightly taller lower-third with larger, clearer broadcast typography. */
-#lowerThird .ltTop{height:104px!important;min-height:104px!important}
-#lowerThird .ltBottom{height:78px!important;min-height:78px!important}
-#lowerThird .ltTeam .tag{font-size:14px!important;letter-spacing:.2em!important}
-#lowerThird .ltTeam .tname{font-size:clamp(23px,1.85vw,33px)!important;line-height:1.08!important}
-#lowerThird .ltScore .runs{font-size:clamp(44px,3.25vw,60px)!important}
-#lowerThird .ltScore .ov{font-size:clamp(16px,1.3vw,23px)!important}
-#lowerThird .ltCenter .rotStat .k{font-size:clamp(12px,.95vw,16px)!important}
-#lowerThird .ltCenter .rotStat .v{font-size:clamp(21px,1.8vw,32px)!important;line-height:1.14!important}
-#lowerThird .ltCenter .rotStat .v.mid{font-size:clamp(18px,1.5vw,27px)!important}
-#lowerThird .ltCenter .rotStat .v.long{font-size:clamp(16px,1.25vw,23px)!important}
-#lowerThird .ltTail .chip{font-size:clamp(12px,.9vw,15px)!important;padding:9px 10px!important}
-#lowerThird .ltBowlingTag{font-size:11px!important;letter-spacing:.2em!important}
-#lowerThird .ltBowlingName{font-size:clamp(18px,1.4vw,25px)!important}
-#lowerThird .ltBottom .ltBat .nm,#lowerThird .ltBottom .ltBowl .nm{font-size:clamp(15px,1.15vw,20px)!important;line-height:1.1!important}
-#lowerThird .ltBottom .ltBat .st,#lowerThird .ltBottom .ltBowl .st{font-size:clamp(16px,1.2vw,21px)!important}
-#lowerThird .ltBottom .ltOver .ball{width:clamp(27px,2vw,37px)!important;height:clamp(27px,2vw,37px)!important;font-size:clamp(11px,.8vw,15px)!important}
-@media(max-width:700px){
- #lowerThird .ltTop{height:98px!important;min-height:98px!important}
- #lowerThird .ltBottom{height:70px!important;min-height:70px!important}
+#display .head .left-tab{
+ position:absolute;left:0;top:8px;width:38%;height:66px;padding:0 30px 0 128px;
+ display:flex;align-items:center;justify-content:flex-start;gap:16px;
+ background:linear-gradient(180deg,#0b3d7e 0%,#06214e 100%);
+ border:4px solid #e8b52e;clip-path:polygon(10% 0,91% 0,100% 100%,0 100%);
+ box-shadow:inset 0 4px 0 #ffffff55;
 }
-</style>
+#display .head .left-tab:before{
+ content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:#f4d46b;
+}
+#display .head .trophy{
+ position:absolute;left:56px;top:3px;font-size:49px;line-height:1;
+ filter:drop-shadow(0 3px 2px #0009);
+}
+#display .head #heading{position:relative;z-index:2;white-space:nowrap;font-size:25px;letter-spacing:.5px}
+#display .head .tag{
+ position:absolute;right:0;top:20px;width:27%;height:55px;padding:0 28px 0 12px;
+ display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(180deg,#0a3a78,#041b43);
+ border:4px solid #e8b52e;clip-path:polygon(12% 0,88% 0,100% 100%,0 100%);
+ color:#fff;font-size:22px;font-weight:1000;font-style:italic;letter-spacing:1px;
+ text-shadow:1px 2px 2px #00102c;
+}
+#display .body{
+ position:relative;flex:1;margin:0 7.5% 24px;padding:14px 34px;
+ display:flex;align-items:center;justify-content:center;gap:12px;
+ background:
+  linear-gradient(180deg,#fff 0%,#e8edf4 48%,#c4cedb 100%);
+ border:4px solid #e3ad2d;border-radius:34px;
+ box-shadow:inset 0 4px 0 #fff,inset 0 -7px 10px #8192a7,0 5px 0 #08214a,0 11px 16px #0009;
+ color:#071d43;
+}
+#display .body:before{content:"";position:absolute;inset:5px;border:1px solid #fff;border-radius:27px;pointer-events:none}
+#display .panel,#display .item{
+ position:relative;color:#fff;background:linear-gradient(145deg,#0d4a89 0%,#082958 70%,#111b50 100%);
+ border:2px solid #d9aa2c;border-radius:10px;
+ box-shadow:inset 0 3px 0 #ffffff55,inset 0 -5px 8px #0006,0 3px 0 #17365e;
+ text-shadow:0 2px 2px #00112d;
+}
+#display .panel:before,#display .item:before{content:none}
+#display .label,#display .item b{color:#f6d36a;font-size:14px;letter-spacing:1.1px;text-shadow:0 1px 2px #00102c}
+#display .value,#display .item strong{color:#fff;font-size:26px;line-height:1.1;text-shadow:0 2px 0 #00183d,0 3px 5px #0008}
+#display .sub,#display .item small{color:#e3edfb;font-size:15px}
+#display .table{font-size:17px;color:#071d43;border:2px solid #c99b28;border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:8px;background:#fff}
+#display .table th{padding:7px 9px;background:linear-gradient(#f7e5a6,#d6a936);color:#09244c;border-bottom:2px solid #fff;text-shadow:none}
+#display .table td{padding:7px 9px;background:linear-gradient(#0c4a87,#082958);color:#fff;border-bottom:1px solid #8ca8c8;text-shadow:0 1px 2px #0008}
+#display .table tr:nth-child(even) td{background:linear-gradient(#eaf0f6,#cbd6e4);color:#09244c;text-shadow:none}
+#display .reference-wrap{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;position:relative;z-index:2}
+#display .reference-title{
+ width:100%;max-width:100%;padding:8px 28px 5px;
+ border:4px solid #e5b42f;border-radius:42px;
+ background:linear-gradient(180deg,#fff 0%,#e8edf3 50%,#c7d1df 100%);
+ box-shadow:inset 0 4px 0 #fff,inset 0 -4px 7px #8998ad,0 4px 0 #09244b,0 7px 12px #0005;
+ color:#08244d;font-size:48px;font-weight:1000;font-style:italic;letter-spacing:1px;
+ text-align:center;text-shadow:0 2px 0 #fff,0 4px 3px #17335a55;line-height:1.08;
+ overflow-wrap:anywhere;
+}
+#display .reference-ribbon{
+ display:inline-block;min-width:48%;margin:7px auto 0;padding:6px 40px 7px;
+ border:3px solid #e3ad2b;border-radius:13px;
+ background:linear-gradient(180deg,#7514a9 0%,#4b087d 100%);
+ color:#fff;font-size:31px;font-weight:1000;font-style:italic;letter-spacing:1px;text-align:center;
+ text-shadow:0 2px 2px #16002e;box-shadow:inset 0 3px 0 #ffffff55,0 3px 0 #09224c,0 5px 8px #0006;
+}
+#display .reference-ribbon:before,#display .reference-ribbon:after{content:"//";color:#ffd33f;font-size:34px;letter-spacing:-4px;margin:0 20px}
+#display .notice{max-width:100%;width:100%;padding:13px 26px;border-radius:17px;border:3px solid #d9a52a;background:linear-gradient(180deg,#fff 0%,#e7edf4 55%,#c5d0df 100%);color:#08244d;text-shadow:0 2px 0 #fff,0 3px 3px #17335a55;box-shadow:inset 0 3px 0 #fff,0 4px 0 #09224c,0 7px 12px #00142c66;font-size:30px;letter-spacing:.4px}
+#display .notice .accent{color:#55238c;text-shadow:0 1px 0 #fff,0 2px 2px #091d43}
 
-<style id="brklive19-run-score-vertical-align">
-/* Move the runs/wickets score and over count slightly downward together. */
-#lowerThird .ltScore .runs,
-#lowerThird .ltScore .ov{position:relative;top:8px!important}
-</style>
-</head>
-<body>
-<div id="stage">
+/* Compact player and bowler cards: keep every metric inside the lower-third plaque */
+#display .body{padding:12px 25px;overflow:hidden}
+#display .compact-card{width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;gap:9px;min-width:0}
+#display .compact-identity{height:48px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:16px;padding:4px 18px;border:2px solid #d6a52d;border-radius:10px;background:linear-gradient(180deg,#0c4787,#082650);box-shadow:inset 0 3px 0 #ffffff55,0 3px 0 #09244b;overflow:hidden}
+#display .identity-name{min-width:0;max-width:68%;font-size:25px;font-weight:1000;font-style:italic;color:#fff;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 #00183d,0 3px 4px #0008}
+#display .identity-team{min-width:0;max-width:32%;font-size:17px;font-weight:900;color:#f6d36a;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:2px solid #d9aa2c;padding-left:15px}
+#display .compact-stats{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;min-width:0}
+#display .compact-stats .item{min-width:0;height:66px;padding:7px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden}
+#display .compact-stats .item b{font-size:12px;line-height:1;letter-spacing:.6px;margin:0;white-space:nowrap}
+#display .compact-stats .item strong{font-size:24px;line-height:1.05;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1100px){#display .identity-name{font-size:20px}#display .identity-team{font-size:14px}#display .compact-stats .item strong{font-size:20px}}
 
-  <div id="waiting">
-    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-    <div style="margin-top:14px">LIVE FEED READY</div>
+
+/* Slight global typography increase across every controller display */
+#display .head{font-size:25px}
+#display .head #heading{font-size:27px}
+#display .head .tag{font-size:21px}
+#display .label,#display .item b{font-size:15px}
+#display .value,#display .item strong{font-size:29px}
+#display .sub,#display .item small{font-size:17px}
+#display .table{font-size:19px}
+#display .table th,#display .table td{padding:8px 10px}
+#display .notice{font-size:33px}
+#display .reference-title{font-size:51px}
+#display .reference-ribbon{font-size:33px}
+#display .compact-identity{height:51px;min-height:51px}
+#display .identity-name{font-size:27px}
+#display .identity-team{font-size:18px}
+#display .compact-stats .item{height:70px}
+#display .compact-stats .item b{font-size:13px}
+#display .compact-stats .item strong{font-size:26px}
+#scoreboard .team-meta .short{font-size:32px}
+#scoreboard .team-meta .full{font-size:23px}
+#scoreboard .score{font-size:64px}
+#scoreboard .overs{font-size:36px}
+#scoreboard .batters{font-size:25px}
+#scoreboard .player b{font-size:29px;flex:none;margin-left:0}
+#scoreboard .bowler{font-size:27px}
+#scoreboard .bowler strong{font-size:30px}
+#scoreboard .lower{font-size:27px}
+#scoreboard .lower .cycle-label{font-size:23px;color:#063b78;letter-spacing:.6px;white-space:nowrap}#scoreboard .lower .cycle-value{font-size:29px;color:#071b39;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:1450px}#scoreboard .lower .need{font-size:24px}
+
+
+/* Last wicket detail card — compact, legible and contained within lower third */
+#display .dismissal-line{width:100%;height:27px;min-height:27px;display:flex;align-items:center;justify-content:center;gap:22px;overflow:hidden;white-space:nowrap;color:#0a2854;font-size:15px;font-weight:900;letter-spacing:.5px}
+#display .dismissal-type{color:#a51625;background:linear-gradient(#fff,#e6eaf0);border:1px solid #d3a52d;border-radius:5px;padding:3px 12px;box-shadow:0 2px 0 #102c53}
+#display .dismissal-bowler,#display .dismissal-fall{overflow:hidden;text-overflow:ellipsis}
+#display .compact-card{gap:6px}
+#display .compact-identity{height:43px;min-height:43px}
+#display .compact-stats .item{height:58px}
+
+
+/* Larger, clearer typography across ALL controller display screens */
+#display .head{font-size:29px}
+#display .head #heading{font-size:31px}
+#display .head .tag{font-size:24px}
+#display .label,#display .item b{font-size:18px}
+#display .value,#display .item strong{font-size:34px}
+#display .sub,#display .item small{font-size:20px}
+#display .table{font-size:23px}
+#display .table th,#display .table td{padding:9px 11px}
+#display .notice{font-size:38px}
+#display .reference-title{font-size:56px}
+#display .reference-ribbon{font-size:37px}
+#display .compact-identity{height:55px;min-height:55px}
+#display .identity-name{font-size:30px}
+#display .identity-team{font-size:25px}
+#display .compact-stats .item{height:74px}
+#display .compact-stats .item b{font-size:15px}
+#display .compact-stats .item strong{font-size:30px}
+#display .dismissal-line{font-size:18px}
+@media(max-width:1100px){
+ #display .head #heading{font-size:24px}
+ #display .head .tag{font-size:19px}
+ #display .label,#display .item b{font-size:15px}
+ #display .value,#display .item strong{font-size:27px}
+ #display .sub,#display .item small{font-size:16px}
+ #display .table{font-size:18px}
+ #display .notice{font-size:29px}
+ #display .reference-title{font-size:42px}
+ #display .reference-ribbon{font-size:27px}
+ #display .identity-name{font-size:23px}
+ #display .identity-team{font-size:19px}
+ #display .compact-stats .item strong{font-size:23px}
+}
+
+</style></head>
+<body><div id="stage">
+<div class="brand">BRK<span>LIVE19</span><small>LIVE BROADCAST</small></div>
+<div id="live"><b>● LIVE</b><span id="liveMatch">CRICKET</span></div>
+<section id="scoreboard">
+ <div class="mainbar">
+  <div class="team"><div class="crest"><div class="ball">🏏</div><strong id="crestA">TEAM A</strong></div><div class="team-meta"><span class="short" id="teamA">TMA</span><span class="full" id="teamAName">TEAM A</span></div></div>
+  <div class="score" id="score">0 - 0</div><div class="overs" id="overs">0.0 Ov</div>
+  <div class="batters">
+   <div class="player"><span id="batter1">STRIKER *</span><b id="batter1Score">0 (0)</b></div>
+   <div class="player"><span id="batter2">NON-STRIKER</span><b id="batter2Score">0 (0)</b></div>
   </div>
-
-  <!-- 1) LOWER THIRD -->
-  <div id="lowerThird" class="screen" data-anim="bottom">
-    <div class="ltWrap">
-      <div class="ltTop">
-        <div class="ltTeam">
-          <span class="tag">BATTING</span>
-          <span class="tname" id="ltTeamName">TEAM A</span>
-        </div>
-        <div class="ltScore">
-          <span class="runs" id="ltRuns">0/0</span>
-          <span class="ov" id="ltOvers">0.0 OV</span>
-        </div>
-        <div class="ltCenter">
-          <div class="rotStat" id="ltRotStat">
-            <span class="k" id="ltRotK">MATCH</span>
-            <span class="v" id="ltRotV">—</span>
-          </div>
-          <div class="rotBar"><i id="ltRotBar"></i></div>
-        </div>
-        <div class="ltTail">
-          <span class="chip" id="ltInnings">1ST INN</span>
-          <span class="chip hot" id="ltBallsLeft">—</span>
-        </div>
-        <div class="ltBowlingTeam" aria-label="Bowling team">
-          <span class="ltBowlingTag">BOWLING</span>
-          <span class="ltBowlingName" id="ltBowlingTeamName">TEAM B</span>
-        </div>
-      </div>
-      <div class="ltBottom">
-        <div class="ltBat b1">
-          <span class="dot"></span>
-          <span class="nm" id="ltB1Name">STRIKER</span>
-          <span class="st" id="ltB1Stat">0 (0)</span>
-        </div>
-        <div class="ltBat b2">
-          <span class="dot"></span>
-          <span class="nm" id="ltB2Name">NON-STRIKER</span>
-          <span class="st" id="ltB2Stat">0 (0)</span>
-        </div>
-        <div class="ltBowl">
-          <span class="nm" id="ltBowlName">BOWLER</span>
-          <span class="st" id="ltBowlStat">0.0-0-0</span>
-        </div>
-        <div class="ltOver" id="ltOverBalls"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 2) BANNER -->
-  <div id="bannerScreen" class="screen" data-anim="left">
-    <div class="banner" id="bannerCard">
-      <div class="ico" id="bannerIcon">🏆</div>
-      <div class="bcol">
-        <div class="small" id="bannerKicker">TOURNAMENT</div>
-        <div class="big" id="bannerTitle">BRKLIVE19</div>
-        <div class="sub" id="bannerSub">LIVE</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 3) TARGET -->
-  <div id="targetScreen" class="screen" data-anim="wipeLeft">
-    <div class="targetBox">
-      <div class="tlabel" id="tLabel">TARGET</div>
-      <div class="tmain" id="tMain">TO WIN NEED 0 RUNS FROM 0 BALLS</div>
-      <div class="tsub" id="tSub"></div>
-    </div>
-  </div>
-
-  <!-- 4) PLAYER DETAIL -->
-  <div id="playerDetailScreen" class="screen" data-anim="right">
-    <div class="pdCard">
-      <div class="pdHead">
-        <div class="pic" id="pdAvatar">B1</div>
-        <div class="info">
-          <div class="role" id="pdRole">STRIKER</div>
-          <div class="name" id="pdName">PLAYER</div>
-        </div>
-      </div>
-      <div class="pdStats" id="pdStats"></div>
-    </div>
-  </div>
-
-  <!-- 5) FOW -->
-  <div id="fowScreen" class="screen" data-anim="right">
-    <div class="fowCard">
-      <div class="fowHead">
-        <div class="ic">💥</div>
-        <div class="tt">FALL OF WICKET</div>
-        <div class="sc" id="fowScore">0/0</div>
-      </div>
-      <div class="fowRow" id="fowRow"></div>
-    </div>
-  </div>
-
-  <!-- 6) PARTNERSHIP -->
-  <div id="partnershipScreen" class="screen" data-anim="bottom">
-    <div class="psCard">
-      <div class="psCol"><div class="k">BATTER 1</div><div class="nm" id="psB1Name">—</div><div class="st" id="psB1Stat">0 (0)</div></div>
-      <div class="psCol total"><div class="k">PARTNERSHIP</div><div class="nm" id="psTotalName">—</div><div class="st" id="psTotal">0 (0)</div></div>
-      <div class="psCol"><div class="k">BATTER 2</div><div class="nm" id="psB2Name">—</div><div class="st" id="psB2Stat">0 (0)</div></div>
-    </div>
-  </div>
-
-  <!-- 7) CUSTOM -->
-  <div id="customScreen" class="screen" data-anim="wipeLeft">
-    <div class="customBox" id="customBox">CUSTOM MESSAGE</div>
-  </div>
-
-  <!-- 8) FULL SCREEN -->
-  <div id="fullScreen" class="screen" data-anim="fade">
-    <div class="fsWrap">
-      <div class="fsHead">
-        <div class="ic" id="fsIcon">📊</div>
-        <div class="fsTitles">
-          <div class="fsTour" id="fsTour">TOURNAMENT</div>
-          <div class="tt" id="fsTitle">SCORECARD</div>
-        </div>
-        <div class="sub" id="fsSub">BRKLIVE19</div>
-      </div>
-      <div class="fsBody" id="fsBody"></div>
-    </div>
-  </div>
-
-  <!-- 9) EVENT -->
-  <div id="eventScreen" class="screen" data-anim="top">
-    <div class="evCard" id="evCard">
-      <div class="ic" id="evIcon">🏏</div>
-      <div class="tx" id="evText">FOUR</div>
-      <div class="sb" id="evSub">BOUNDARY</div>
-    </div>
-  </div>
-
-</div>
-
-<script type="module">
-let initializeApp, getDatabase, ref, onValue;
-let firebaseReady = false;
-try {
-  const fa = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-  const fd = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
-  initializeApp = fa.initializeApp;
-  getDatabase  = fd.getDatabase;
-  ref          = fd.ref;
-  onValue      = fd.onValue;
-  firebaseReady = true;
-} catch(e){ console.warn("Firebase unavailable.", e); }
-
-const firebaseConfig = {
-    apiKey: "AIzaSyAfBhhZx9hIPKI8Za2TJZdk iQxwjM2HTMc".replace(" ",""),
-    authDomain: "sansai-a90b1.firebaseapp.com",
-    databaseURL: "https://sansai-a90b1-default-rtdb.firebaseio.com",
-    projectId: "sansai-a90b1",
-    storageBucket: "sansai-a90b1.firebasestorage.app",
-    messagingSenderId: "542127474004",
-    appId: "1:542127474004:web:d7567eb4ea50a14811f4c1",
-    measurementId: "G-ZN5WZ3W4K8"
-  };
-
-let liveRef = null;
-let db = null;
-if (firebaseReady) {
-  try {
-    const app = initializeApp(firebaseConfig);
-    db  = getDatabase(app);
-    liveRef   = ref(db, "liveScore");
-  } catch(e){ console.warn("Firebase init failed", e); }
-}
-
-const params   = new URLSearchParams(location.search);
-const urlTheme = params.get('theme') || '';
-const selectedMatchId = params.get("match") || params.get("matchId") || "";
-
-let bcOverlay = null, bcScorer = null;
-try { bcOverlay = new BroadcastChannel("BRKLIVE19_LIVE_OVERLAY"); } catch(e){}
-try { bcScorer  = new BroadcastChannel("BRKLIVE19_SCORER_DATA"); } catch(e){}
-
-let S = null;
-let lastEventId = "";
-let lastEventTime = 0;
-let eventLockUntil = 0;
-let lastDataVersion = 0;
-
-const $ = id => document.getElementById(id);
-
-function oversText(b){ b = Number(b)||0; return Math.floor(b/6) + "." + (b%6); }
-function safe(v, fallback="—"){ return (v===undefined||v===null||v==="")?fallback:String(v); }
-function esc(v){ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function teamName(side){
-  if (side==="A") return S?.teamA || "TEAM A";
-  if (side==="B") return S?.teamB || "TEAM B";
-  return side || "TEAM";
-}
-function teamShort(side){
-  const full = teamName(side);
-  if (!full) return side || "TEAM";
-  const parts = full.split(/\s+/);
-  if (parts.length > 1) return parts.map(p=>p[0]).join("").toUpperCase().slice(0,4);
-  return full.slice(0,3).toUpperCase();
-}
-function battingStats(name){
-  if (!S || !name) return {runs:0,balls:0,fours:0,sixes:0,out:false};
-  return (S.batters && S.batters[name]) || {runs:0,balls:0,fours:0,sixes:0,out:false};
-}
-function bowlingStats(name){
-  if (!S || !name) return {balls:0,runs:0,wickets:0};
-  return (S.bowlers && S.bowlers[name]) || {balls:0,runs:0,wickets:0};
-}
-function crr(){ if (!S || !S.legalBalls) return 0; return Number((S.runs/(S.legalBalls/6)).toFixed(2)); }
-function runsToWin(){ if (!S || Number(S.innings)!==2 || !S.target) return 0; return Math.max(S.target - S.runs, 0); }
-function ballsRemaining(){ if (!S) return 0; return Math.max((Number(S.maxOvers||0)*6) - Number(S.legalBalls||0), 0); }
-function rrr(){
-  if (!S || Number(S.innings)!==2 || !S.target) return 0;
-  const r = runsToWin(), b = ballsRemaining();
-  if (r<=0 || b<=0) return 0;
-  return Number(((r/b)*6).toFixed(2));
-}
-function tournamentLine(){
-  const t = String(S?.tournament || S?.tournamentName || "").trim();
-  const m = String(S?.matchName || "").trim() || `${teamName("A")} vs ${teamName("B")}`;
-  if (t && m) return `${t} • ${m}`;
-  if (t) return t;
-  return m;
-}
-function xiList(side){
-  if (side === "A") return Array.isArray(S?.xiA) ? S.xiA : [];
-  if (side === "B") return Array.isArray(S?.xiB) ? S.xiB : [];
-  return [];
-}
-
-/* ============================================================
-   DISMISSAL FORMATTER
-   - OUT                 → dismissal text (type of out), fallback "OUT"
-   - NOT OUT (on crease) → "NOT OUT"
-   - YET TO BAT          → blank
-   ============================================================ */
-function dismissalText(st, onCrease){
-  if (!st) return "";
-
-  if (st.out){
-    const explicit = st.dismissal || st.howOut || st.dismissalText;
-    if (explicit) return String(explicit).toUpperCase();
-
-    const type = String(st.dismissalType || st.outType || st.type || "").toLowerCase().trim();
-    const bowler  = st.dismissalBowler || st.bowler || st.bowlerName || "";
-    const fielder = st.dismissalFielder || st.fielder || st.catcher || st.catcherName || "";
-
-    if (!type) return "OUT";
-    if (type === "bowled" || type === "b") return bowler ? `B ${bowler}` : "BOWLED";
-    if (type === "caught" || type === "catch" || type === "c") {
-      if (fielder && bowler) return `C ${fielder} B ${bowler}`;
-      if (bowler) return `C & B ${bowler}`;
-      if (fielder) return `C ${fielder}`;
-      return "CAUGHT";
-    }
-    if (type === "lbw") return bowler ? `LBW B ${bowler}` : "LBW";
-    if (type === "run out" || type === "runout" || type === "ro") {
-      return fielder ? `RUN OUT (${fielder})` : "RUN OUT";
-    }
-    if (type === "stumped" || type === "st" || type === "stumping") {
-      if (fielder && bowler) return `ST ${fielder} B ${bowler}`;
-      if (bowler) return `ST B ${bowler}`;
-      return "STUMPED";
-    }
-    if (type === "hit wicket" || type === "hitwicket" || type === "hw") {
-      return bowler ? `HIT WKT B ${bowler}` : "HIT WICKET";
-    }
-    if (type === "retired" || type === "retired hurt" || type === "retiredhurt") {
-      return "RETIRED HURT";
-    }
-    if (type === "obstructing") return "OBSTRUCTING THE FIELD";
-    if (type === "timed out") return "TIMED OUT";
-    return type.toUpperCase();
-  }
-
-  const batted =
-    (Number(st.balls)||0) > 0 || (Number(st.runs)||0) > 0 ||
-    (Number(st.fours)||0) > 0 || (Number(st.sixes)||0) > 0;
-  if (batted || onCrease) return "NOT OUT";
-
-  return "";
-}
-
-const SCREENS = ["lowerThird","bannerScreen","targetScreen","playerDetailScreen","fowScreen","partnershipScreen","customScreen","fullScreen","eventScreen"];
-
-function hideAllScreens(exceptId){
-  SCREENS.forEach(id=>{
-    if (id === exceptId) return;
-    const el = $(id);
-    if (!el) return;
-    if (el.classList.contains("visible")){
-      el.classList.remove("visible");
-      el.classList.add("leaving");
-      setTimeout(()=>el.classList.remove("leaving"), 450);
-    } else {
-      el.classList.remove("visible","leaving");
-    }
-  });
-}
-function showScreen(id){
-  const el = $(id);
-  if (!el) return;
-  const wasVisible = el.classList.contains("visible");
-  hideAllScreens(id);
-  if (!wasVisible){
-    el.classList.remove("visible","leaving");
-    void el.offsetWidth;
-    requestAnimationFrame(()=> el.classList.add("visible"));
-  } else {
-    el.classList.add("visible");
-  }
-}
-function hideScreen(id){
-  const el = $(id);
-  if (!el) return;
-  el.classList.remove("visible");
-  el.classList.add("leaving");
-  setTimeout(()=>el.classList.remove("leaving"), 450);
-}
-function setFullMode(mode){
-  const fs = $("fullScreen");
-  if (!fs) return;
-  fs.classList.remove("mode-xi","mode-score","mode-summary");
-  if (mode === "xi") fs.classList.add("mode-xi");
-  else if (mode === "score") fs.classList.add("mode-score");
-  else if (mode === "summary") fs.classList.add("mode-summary");
-}
-
-/* ============================================================
-   ROTATING CENTRE STAT
-   ============================================================ */
-const ROT_MS = 5000;
-let rotIndex = 0;
-
-function inningsFours(){
-  const direct = Number(S?.fours);
-  if (Number.isFinite(direct) && direct > 0) return direct;
-  let t = 0;
-  const b = S?.batters || {};
-  Object.keys(b).forEach(n => { t += Number(b[n]?.fours || 0); });
-  return t;
-}
-function inningsSixes(){
-  const direct = Number(S?.sixes);
-  if (Number.isFinite(direct) && direct > 0) return direct;
-  let t = 0;
-  const b = S?.batters || {};
-  Object.keys(b).forEach(n => { t += Number(b[n]?.sixes || 0); });
-  return t;
-}
-function projectedScore(){
-  if (!S) return 0;
-  const runs = Number(S.runs || 0);
-  const maxOvers = Number(S.maxOvers || 0);
-  const balls = Number(S.legalBalls || 0);
-  if (!maxOvers || balls >= maxOvers * 6) return runs;
-  return Math.round(crr() * maxOvers);
-}
-function rotSize(v){
-  const len = String(v ?? "").length;
-  if (len > 24) return "long";
-  if (len > 13) return "mid";
-  return "";
-}
-function rotItems(){
-  if (!S) return [];
-  const innings  = Number(S.innings) || 1;
-  const isChase  = innings === 2 && Number(S.target) > 0;
-  const items = [];
-
-  const matchName = String(S.matchName || `${teamName("A")} VS ${teamName("B")}`).toUpperCase();
-  items.push({ k:"MATCH", v: matchName, size: rotSize(matchName) });
-
-  if (S.tournament){
-    const tour = String(S.tournament).toUpperCase();
-    items.push({ k:"TOURNAMENT", v: tour, size: rotSize(tour) });
-  }
-  if (S.venue){
-    const ven = String(S.venue).toUpperCase();
-    items.push({ k:"VENUE", v: ven, size: rotSize(ven) });
-  }
-
-  if (S.tossWinner){
-    const dec = String(S.tossDecision || "").toLowerCase();
-    const decTxt = dec === "bat" ? "ELECTED TO BAT FIRST" : dec === "bowl" ? "ELECTED TO BOWL FIRST" : "DECISION NOT SET";
-    const tv = `${teamName(S.tossWinner)} WON THE TOSS\n${decTxt}`;
-    items.push({ k:"TOSS", v: tv, size: rotSize(tv) });
-  } else {
-    items.push({ k:"TOSS", v:"NOT AVAILABLE", size:"mid" });
-  }
-
-  items.push({ k:"INNINGS", v: isChase ? "2ND INNINGS" : "1ST INNINGS", size:"mid" });
-  items.push({ k:"CURRENT RUN RATE", v: crr().toFixed(2) });
-
-  if (!isChase){
-    items.push({ k:"PROJECTED SCORE", v: String(projectedScore()) });
-  }
-
-  if (isChase){
-    items.push({ k:"TARGET", v: String(S.target), hl:true });
-    items.push({ k:"REQUIRED RUN RATE", v: rrr().toFixed(2), hl:true });
-    const need = `${runsToWin()} RUNS FROM ${ballsRemaining()} BALLS`;
-    items.push({ k:"NEED", v: need, size: rotSize(need), hl:true });
-  }
-
-  items.push({ k:"FOURS", v: String(inningsFours()) });
-  items.push({ k:"SIXES", v: String(inningsSixes()) });
-
-  // BRKLIVE19 channel promotion rotates inside the same match-information panel.
-  items.push({ k:"SUPPORT BRKLIVE19", v:"LIKE • SHARE • SUBSCRIBE", size:"mid", promo:true });
-
-  return items;
-}
-function paintRot(animate){
-  const items = rotItems();
-  const kEl = $("ltRotK"), vEl = $("ltRotV"), wrap = $("ltRotStat");
-  if (!items.length || !kEl || !vEl) return;
-  if (rotIndex >= items.length || rotIndex < 0) rotIndex = 0;
-
-  const it  = items[rotIndex];
-  const sz  = it.size || rotSize(it.v);
-  const cls = "v"
-    + (sz === "mid"  ? " mid"  : "")
-    + (sz === "long" ? " long" : "")
-    + (it.hl ? " hl" : "")
-    + (it.promo ? " promo" : "")
-    + (it.k === "TOSS" ? " toss" : "");
-
-  if (kEl.textContent !== it.k) kEl.textContent = it.k;
-  if (vEl.textContent !== it.v) vEl.textContent = it.v;
-
-  if (animate){
-    vEl.className = "v"; void vEl.offsetWidth; vEl.className = cls;
-    if (wrap){
-      wrap.classList.remove("rotIn"); void wrap.offsetWidth;
-      wrap.classList.add("rotIn");
-    }
-    const bar = $("ltRotBar");
-    if (bar){
-      bar.style.animation = "none"; void bar.offsetWidth;
-      bar.style.animation = "rotProgress " + (ROT_MS/1000) + "s linear both";
-    }
-  } else if (vEl.className !== cls){
-    vEl.className = cls;
-  }
-}
-function advanceRot(){
-  const items = rotItems();
-  if (!items.length) return;
-  rotIndex = (rotIndex + 1) % items.length;
-  paintRot(true);
-}
-setInterval(advanceRot, ROT_MS);
-
-/* LOWER THIRD */
-function renderLowerThird(){
-  const bat = S.battingTeam || "A";
-  const bowl = S.bowlingTeam || (bat === "A" ? "B" : "A");
-  $("ltTeamName").textContent = teamName(bat);
-  $("ltBowlingTeamName").textContent = teamName(bowl);
-  $("ltRuns").textContent     = `${S.runs}/${S.wickets}`;
-  $("ltOvers").textContent    = `${oversText(S.legalBalls)} OV`;
-  $("ltInnings").textContent  = Number(S.innings) === 2 ? "2ND INN" : "1ST INN";
-  $("ltBallsLeft").textContent = Number(S.innings) === 2 && S.target
-    ? `${runsToWin()}N / ${ballsRemaining()}B`
-    : `${ballsRemaining()}B LEFT`;
-
-  const b1 = battingStats(S.striker);
-  const b2 = battingStats(S.nonStriker);
-  const bw = bowlingStats(S.bowler);
-  $("ltB1Name").textContent = safe(S.striker, "STRIKER");
-  $("ltB1Stat").textContent = `${b1.runs} (${b1.balls})`;
-  $("ltB2Name").textContent = safe(S.nonStriker, "NON-STRIKER");
-  $("ltB2Stat").textContent = `${b2.runs} (${b2.balls})`;
-  $("ltBowlName").textContent = safe(S.bowler, "BOWLER");
-  $("ltBowlStat").textContent = `${oversText(bw.balls)}-${bw.runs}-${bw.wickets}`;
-
-  const over = $("ltOverBalls");
-  const balls = Array.isArray(S.currentOverBalls) ? S.currentOverBalls : [];
-  const sig = balls.map(b=>`${b.label}|${b.runs}|${b.wicket?1:0}`).join("~");
-  if (over.dataset.sig !== sig){
-    over.dataset.sig = sig;
-    over.innerHTML = balls.map((b,i)=>{
-      const label = String(b.label||"");
-      let cls = "ball";
-      if (b.wicket) cls += " w";
-      else if (label.startsWith("WD")) cls += " wd";
-      else if (label.startsWith("NB")) cls += " nb";
-      else if (label === "4" || b.runs === 4) cls += " r4";
-      else if (label === "6" || b.runs === 6) cls += " r6";
-      else if (b.runs === 0) cls += " dot";
-      const isNew = i === balls.length - 1;
-      return `<div class="${cls}${isNew?" enter":""}">${esc(label||b.runs||"•")}</div>`;
-    }).join("");
-  }
-
-  paintRot(false);
-}
-
-/* BANNER */
-function renderBanner(type){
-  const card = $("bannerCard");
-  card.classList.remove("result");
-  let icon = "🏆", kicker = "TOURNAMENT", title = "", sub = "";
-  switch(type){
-    case "tournament":
-      icon = "🏆"; kicker = "TOURNAMENT";
-      title = S.tournament || "BRKLIVE19";
-      sub = S.matchType ? `${String(S.matchType).toUpperCase()} • LIVE` : "LIVE";
-      break;
-    case "venue":
-      icon = "📍"; kicker = "VENUE";
-      title = S.venue || "STADIUM";
-      sub = S.matchName || `${teamName("A")} vs ${teamName("B")}`;
-      break;
-    case "match":
-      icon = "⚔️"; kicker = "MATCH";
-      title = `${teamName("A")} vs ${teamName("B")}`;
-      sub = S.tournament ? String(S.tournament).toUpperCase() : `MATCH ${S.matchNo||1} • ${S.maxOvers||0} OVERS`;
-      break;
-    case "toss":
-      icon = "🪙"; kicker = "TOSS";
-      title = `${teamName(S.tossWinner||"A")} WON THE TOSS`;
-      sub = S.tossDecision === "bat" ? "ELECTED TO BAT FIRST" : "ELECTED TO BOWL FIRST";
-      break;
-    case "result":
-      icon = "🏆"; kicker = "RESULT";
-      title = S.resultText || "MATCH COMPLETE";
-      sub = S.tournament || S.matchName || `${teamName("A")} vs ${teamName("B")}`;
-      card.classList.add("result");
-      break;
-  }
-  $("bannerIcon").textContent   = icon;
-  $("bannerKicker").textContent = kicker;
-  $("bannerTitle").textContent  = title;
-  $("bannerSub").textContent    = sub;
-}
-
-/* TARGET */
-function renderTarget(){
-  if (!S) return;
-  let main = "", label = "TARGET", sub = "";
-  const innings = Number(S.innings)||1;
-  const target  = Number(S.target)||0;
-  if (S.status === "completed" && S.resultText){
-    label = "RESULT"; main = String(S.resultText).toUpperCase(); sub = "";
-  } else if (innings === 2 && target){
-    if (S.started){
-      const need = runsToWin(), balls = ballsRemaining();
-      label = "CHASE";
-      main  = `TO WIN NEED ${need} RUN${need===1?"":"S"} FROM ${balls} BALL${balls===1?"":"S"}`;
-      sub   = `${teamName(S.battingTeam)} (${teamShort(S.battingTeam)})`;
-    } else {
-      label = "TARGET"; main = `TARGET ${target}`;
-      sub   = `${teamName(S.battingTeam)} (${teamShort(S.battingTeam)}) TO CHASE`;
-    }
-  } else {
-    label = "FIRST INNINGS";
-    main  = `${teamName(S.battingTeam)} (${teamShort(S.battingTeam)}) BATTING`;
-    sub   = "TARGET NOT SET";
-  }
-  $("tLabel").textContent = label;
-  $("tMain").textContent  = main;
-  $("tSub").textContent   = sub;
-}
-
-/* PLAYER DETAIL */
-function renderPlayerDetail(slot, playerName){
-  const role = slot === "B1" ? "STRIKER" : slot === "B2" ? "NON-STRIKER" : "BOWLER";
-  $("pdAvatar").textContent = slot;
-  $("pdRole").textContent   = role;
-  $("pdName").textContent   = safe(playerName, "PLAYER");
-
-  const atCrease = [S.striker, S.nonStriker].map(n=>String(n||"").trim().toLowerCase());
-  const isAtCrease = atCrease.includes(String(playerName||"").trim().toLowerCase());
-
-  let cells = [];
-  if (slot === "B1" || slot === "B2"){
-    const st = battingStats(playerName);
-    const sr = st.balls ? ((st.runs/st.balls)*100).toFixed(1) : "0.0";
-    const dis = dismissalText(st, isAtCrease) || "—";
-    cells = [
-      { k:"RUNS", v:st.runs }, { k:"BALLS", v:st.balls },
-      { k:"FOURS", v:st.fours }, { k:"SIXES", v:st.sixes },
-      { k:"STRIKE RATE", v:sr, accent:true },
-      { k:"STATUS", v: st.out ? "OUT" : "BATTING", accent:true },
-      { k:"DISMISSAL", v: dis },
-      { k:"TEAM", v: teamShort(S.battingTeam) }
-    ];
-  } else {
-    const st = bowlingStats(playerName);
-    const eco = st.balls ? (st.runs/(st.balls/6)).toFixed(2) : "0.00";
-    cells = [
-      { k:"OVERS", v:oversText(st.balls) }, { k:"MAIDENS", v:0 },
-      { k:"RUNS", v:st.runs }, { k:"WICKETS", v:st.wickets, accent:true },
-      { k:"ECONOMY", v:eco, accent:true }, { k:"TEAM", v: teamShort(S.bowlingTeam) },
-      { k:"BOWLING AVG", v: st.wickets ? (st.runs/st.wickets).toFixed(1) : "—" },
-      { k:"STATUS", v:"BOWLING" }
-    ];
-  }
-  $("pdStats").innerHTML = cells.map(c=>
-    `<div class="cell"><div class="k">${esc(c.k)}</div><div class="v${c.accent?" accent":""}">${esc(c.v)}</div></div>`
-  ).join("");
-}
-
-/* FOW */
-function renderFOW(){
-  const list = Array.isArray(S.fallWickets) ? S.fallWickets : [];
-  if (!list.length) return;
-  const w = list[list.length-1];
-  $("fowScore").textContent = `${w.score}/${w.wicket}`;
-  const cells = [
-    { k:"BATTER",  v: w.player || "—" },
-    { k:"DISMISSAL", v: `${w.type||""}${w.bowler?` (${w.bowler})`:""}` },
-    { k:"SCORE",   v: `${w.score}/${w.wicket}` },
-    { k:"OVER",    v: w.overs || "0.0" },
-    { k:"BATTER STATS", v: `${w.runs||0} (${w.balls||0})` },
-    { k:"STRIKE RATE", v: w.sr || "0.00" }
-  ];
-  $("fowRow").innerHTML = cells.map(c=>
-    `<div class="cell"><div class="k">${esc(c.k)}</div><div class="v">${esc(c.v)}</div></div>`
-  ).join("");
-}
-
-/* PARTNERSHIP */
-function renderPartnership(){
-  const b1 = battingStats(S.striker);
-  const b2 = battingStats(S.nonStriker);
-  $("psB1Name").textContent = safe(S.striker, "—");
-  $("psB1Stat").textContent = `${b1.runs} (${b1.balls})`;
-  $("psB2Name").textContent = safe(S.nonStriker, "—");
-  $("psB2Stat").textContent = `${b2.runs} (${b2.balls})`;
-  $("psTotal").textContent  = `${S.partnershipRuns||0} (${S.partnershipBalls||0})`;
-  $("psTotalName").textContent = `${teamShort(S.battingTeam)} PAIR`;
-}
-
-/* CUSTOM */
-function renderCustom(){
-  $("customBox").textContent = (S.customLower && S.customLower.text) || "CUSTOM MESSAGE";
-}
-
-/* FULL HEAD */
-function setFullHead(icon, title, sub){
-  $("fsIcon").textContent  = icon;
-  $("fsTitle").textContent = title;
-  $("fsSub").textContent   = sub || "";
-  $("fsTour").textContent  = tournamentLine();
-}
-
-/* PLAYING XI */
-function renderPlayingXI(){
-  setFullMode("xi");
-  setFullHead("👥", "PLAYING XI", S.matchName || `${teamName("A")} vs ${teamName("B")}`);
-  const listA = xiList("A");
-  const listB = xiList("B");
-
-  $("fsBody").innerHTML = `
-    <div class="fsGrid2">
-      <div class="fsCol">
-        <div class="colHead">${esc(teamName("A"))} — ${listA.length}</div>
-        <div class="colBody xiBody stagger">
-          ${listA.length ? listA.map((p,i)=>`<div class="xiItem"><span class="no">${i+1}</span><span class="nm">${esc(p)}</span></div>`).join("") : `<div class="xiItem"><span class="nm">NO XI</span></div>`}
-        </div>
-      </div>
-      <div class="fsCol">
-        <div class="colHead">${esc(teamName("B"))} — ${listB.length}</div>
-        <div class="colBody xiBody stagger">
-          ${listB.length ? listB.map((p,i)=>`<div class="xiItem"><span class="no">${i+1}</span><span class="nm">${esc(p)}</span></div>`).join("") : `<div class="xiItem"><span class="nm">NO XI</span></div>`}
-        </div>
-      </div>
-    </div>`;
-}
-
-/* MATCH SUMMARY */
-function inningsSnapshot(which){
-  const cur = Number(S.innings)||1;
-  if (which === 1){
-    if (cur === 1) return { team:S.battingTeam, runs:S.runs||0, wickets:S.wickets||0, balls:S.legalBalls||0, extras:S.extras||0, batters:S.batters||{}, bowlers:S.bowlers||{} };
-    if (S.firstInnings && S.firstInnings.team) return S.firstInnings;
-    return null;
-  }
-  if (which === 2){
-    if (cur === 2) return { team:S.battingTeam, runs:S.runs||0, wickets:S.wickets||0, balls:S.legalBalls||0, extras:S.extras||0, batters:S.batters||{}, bowlers:S.bowlers||{} };
-    if (S.secondInnings && S.secondInnings.team) return S.secondInnings;
-    return null;
-  }
-  return null;
-}
-function teamScoreForSummary(side){
-  const i1 = inningsSnapshot(1);
-  const i2 = inningsSnapshot(2);
-  const active = (Number(S.innings) === 1 && S.battingTeam === side) || (Number(S.innings) === 2 && S.battingTeam === side);
-  if (i1 && i1.team === side) return { score:`${i1.runs}/${i1.wickets}`, overs:oversText(i1.balls), active: active && Number(S.innings)===1 };
-  if (i2 && i2.team === side) return { score:`${i2.runs}/${i2.wickets}`, overs:oversText(i2.balls), active: active && Number(S.innings)===2 };
-  return { score:"YET TO BAT", overs:"", active:false };
-}
-function renderMatchSummary(){
-  setFullMode("summary");
-  setFullHead("📋", "MATCH SUMMARY", S.resultText || (S.status === "completed" ? "COMPLETED" : "IN PROGRESS"));
-
-  const scoreA = teamScoreForSummary("A");
-  const scoreB = teamScoreForSummary("B");
-
-  const allBatters = {}, allBowlers = {};
-  const i1 = inningsSnapshot(1), i2 = inningsSnapshot(2);
-  if (i1 && i1.batters) Object.assign(allBatters, i1.batters);
-  if (i2 && i2.batters) Object.assign(allBatters, i2.batters);
-  if (i1 && i1.bowlers) Object.assign(allBowlers, i1.bowlers);
-  if (i2 && i2.bowlers) Object.assign(allBowlers, i2.bowlers);
-
-  const topBatters = Object.entries(allBatters)
-    .filter(([n,st])=>st && (Number(st.balls)>0 || Number(st.runs)>0))
-    .sort((a,b)=> (Number(b[1].runs)||0) - (Number(a[1].runs)||0))
-    .slice(0,6);
-  const topBowlers = Object.entries(allBowlers)
-    .filter(([n,st])=>st && (Number(st.balls)>0 || Number(st.runs)>0 || Number(st.wickets)>0))
-    .sort((a,b)=> (Number(b[1].wickets)||0) - (Number(a[1].wickets)||0) || (Number(a[1].runs)||0) - (Number(b[1].runs)||0))
-    .slice(0,6);
-
-  const resultText = S.resultText || S.matchResult || (S.status === "completed" ? "MATCH COMPLETED" : "MATCH IN PROGRESS");
-
-  $("fsBody").innerHTML = `
-    <div class="msWrap">
-      <div class="msScores">
-        <div class="msTeam ${scoreA.active?"active":""}">
-          <div class="msTeamName">${esc(teamName("A"))} (${esc(teamShort("A"))})</div>
-          <div class="msTeamScore">${esc(scoreA.score)}</div>
-          <div class="msTeamOv">${scoreA.overs ? scoreA.overs+" OVERS" : "—"}</div>
-        </div>
-        <div class="msVs">VS</div>
-        <div class="msTeam ${scoreB.active?"active":""}">
-          <div class="msTeamName">${esc(teamName("B"))} (${esc(teamShort("B"))})</div>
-          <div class="msTeamScore">${esc(scoreB.score)}</div>
-          <div class="msTeamOv">${scoreB.overs ? scoreB.overs+" OVERS" : "—"}</div>
-        </div>
-      </div>
-      <div class="msGrid">
-        <div class="msPanel">
-          <div class="msPanelHead">TOP BATTERS</div>
-          <div class="msPanelBody">
-            ${topBatters.length ? topBatters.map(([n,st])=>`
-              <div class="msRow">
-                <span class="msName">${esc(n)}</span>
-                <span class="msStat">${esc(st.runs||0)} (${esc(st.balls||0)})</span>
-              </div>`).join("") : `<div class="msRow"><span class="msName">NO DATA YET</span></div>`}
-          </div>
-        </div>
-        <div class="msPanel">
-          <div class="msPanelHead">TOP BOWLERS</div>
-          <div class="msPanelBody">
-            ${topBowlers.length ? topBowlers.map(([n,st])=>`
-              <div class="msRow">
-                <span class="msName">${esc(n)}</span>
-                <span class="msStat">${esc(st.wickets||0)}/${esc(st.runs||0)}</span>
-              </div>`).join("") : `<div class="msRow"><span class="msName">NO DATA YET</span></div>`}
-          </div>
-        </div>
-      </div>
-      <div class="msResult">${esc(resultText)}</div>
-    </div>`;
-}
-
-/* SCORECARD ROWS */
-function scRows(batters, order, atCrease){
-  const names = order && order.length ? order : Object.keys(batters || {});
-  const crease = new Set((atCrease||[]).map(n=>String(n).trim().toLowerCase()));
-  return names.map(n=>{
-    const st = batters[n] || {};
-    const sr = st.balls ? ((st.runs/st.balls)*100).toFixed(1) : "0.0";
-    const cls = st.out ? "out" : "notout";
-    const dis = dismissalText(st, crease.has(String(n).trim().toLowerCase()));
-    return `<tr class="${cls}">
-      <td>${esc(n)}</td>
-      <td class="dismissal" title="${esc(dis)}">${esc(dis)}</td>
-      <td class="num">${esc(st.runs||0)}</td>
-      <td class="num">${esc(st.balls||0)}</td>
-      <td class="num">${esc(st.fours||0)}</td>
-      <td class="num">${esc(st.sixes||0)}</td>
-      <td class="num">${esc(sr)}</td>
-    </tr>`;
-  }).join("");
-}
-function bowlRows(bowlers){
-  return Object.keys(bowlers||{}).map(n=>{
-    const st = bowlers[n] || {};
-    const eco = st.balls ? (st.runs/(st.balls/6)).toFixed(2) : "0.00";
-    return `<tr>
-      <td>${esc(n)}</td>
-      <td class="num">${esc(oversText(st.balls||0))}</td>
-      <td class="num">${esc(st.runs||0)}</td>
-      <td class="num">${esc(st.wickets||0)}</td>
-      <td class="num">${esc(eco)}</td>
-    </tr>`;
-  }).join("");
-}
-
-/* Total row */
-function totalRow(snap){
-  const runs   = Number(snap?.runs)||0;
-  const balls  = Number(snap?.balls)||0;
-  const extras = Number(snap?.extras)||0;
-  const rr     = balls ? ((runs/balls)*6).toFixed(2) : "0.00";
-  return `<tr class="total">
-    <td colspan="2">TOTAL <span class="ex">(EXTRAS ${esc(extras)})</span></td>
-    <td class="num big">${esc(runs)}</td>
-    <td class="num">${esc(balls)}</td>
-    <td class="num">—</td>
-    <td class="num">—</td>
-    <td class="num">${esc(rr)}</td>
-  </tr>`;
-}
-
-/* SCORECARD */
-function renderScorecard(inningsNo){
-  inningsNo = Number(inningsNo) || 1;
-  setFullMode("score");
-  const snap = inningsNo === 2 ? inningsSnapshot(2) : inningsSnapshot(1);
-  const team = snap?.team || (inningsNo===1 ? S.battingTeam : (S.battingTeam==="A"?"B":"A"));
-  setFullHead(
-    "📊",
-    inningsNo === 1 ? "1ST INNINGS SCORECARD" : "2ND INNINGS SCORECARD",
-    `${teamName(team)} (${teamShort(team)}) ${snap?.runs||0}/${snap?.wickets||0} (${oversText(snap?.balls||0)})`
-  );
-  const batters = snap?.batters || {};
-  const bowlers = snap?.bowlers || {};
-  const xi = xiList(team);
-  const atCrease = (Number(S.innings) === inningsNo) ? [S.striker, S.nonStriker].filter(Boolean) : [];
-
-  $("fsBody").innerHTML = `
-    <div class="fsGrid2">
-      <div class="fsCol">
-        <div class="colHead">BATTING — ${esc(teamName(team))}</div>
-        <div class="colBody">
-          <table class="scTable batTable">
-            <thead>
-              <tr>
-                <th>BATTER</th>
-                <th>DISMISSAL</th>
-                <th class="num">R</th>
-                <th class="num">B</th>
-                <th class="num">4s</th>
-                <th class="num">6s</th>
-                <th class="num">SR</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${scRows(batters, xi, atCrease)}
-              ${totalRow(snap)}
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <div class="fsCol">
-        <div class="colHead">BOWLING</div>
-        <div class="colBody">
-          <table class="scTable bowlTable">
-            <thead><tr><th>BOWLER</th><th class="num">O</th><th class="num">R</th><th class="num">W</th><th class="num">ECO</th></tr></thead>
-            <tbody>${bowlRows(bowlers) || `<tr><td colspan="5">NO BOWLING DATA</td></tr>`}</tbody>
-          </table>
-        </div>
-      </div>
-    </div>`;
-}
-
-/* INNINGS DETAIL */
-function renderInningsDetail(mode){
-  const isSecond = /2$/.test(mode);
-  const isBowling = /^bowling/.test(mode);
-  setFullMode("score");
-  const snap = isSecond ? inningsSnapshot(2) : inningsSnapshot(1);
-  const team = snap?.team || (isSecond ? (S.battingTeam==="A"?"B":"A") : S.battingTeam);
-  setFullHead(
-    isBowling ? "🎯" : "🏏",
-    `${isSecond?"2ND":"1ST"} INNINGS — ${isBowling?"BOWLING":"BATTING"}`,
-    `${teamName(team)} (${teamShort(team)})`
-  );
-
-  if (isBowling){
-    const bowlers = snap?.bowlers || {};
-    $("fsBody").innerHTML = `
-      <div class="fsGrid2" style="grid-template-columns:1fr">
-        <div class="fsCol">
-          <div class="colHead">BOWLING — ${esc(teamName(team))}</div>
-          <div class="colBody">
-            <table class="scTable bowlTable">
-              <thead><tr><th>BOWLER</th><th class="num">O</th><th class="num">R</th><th class="num">W</th><th class="num">ECO</th></tr></thead>
-              <tbody>${bowlRows(bowlers) || `<tr><td colspan="5">NO BOWLING DATA</td></tr>`}</tbody>
-            </table>
-          </div>
-        </div>
-      </div>`;
-  } else {
-    const batters = snap?.batters || {};
-    const atCrease = (Number(S.innings) === (isSecond?2:1)) ? [S.striker, S.nonStriker].filter(Boolean) : [];
-    $("fsBody").innerHTML = `
-      <div class="fsGrid2" style="grid-template-columns:1fr">
-        <div class="fsCol">
-          <div class="colHead">BATTING — ${esc(teamName(team))}</div>
-          <div class="colBody">
-            <table class="scTable batTable">
-              <thead>
-                <tr>
-                  <th>BATTER</th>
-                  <th>DISMISSAL</th>
-                  <th class="num">R</th>
-                  <th class="num">B</th>
-                  <th class="num">4s</th>
-                  <th class="num">6s</th>
-                  <th class="num">SR</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${scRows(batters, null, atCrease)}
-                ${totalRow(snap)}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>`;
-  }
-}
-
-/* EVENT */
-const EVENT_MAP = {
-  "FOUR":{ic:"4️⃣",cls:"four",sub:"BOUNDARY"},
-  "SIX":{ic:"6️⃣",cls:"six",sub:"MAXIMUM"},
-  "WICKET":{ic:"🔴",cls:"wicket",sub:"OUT"},
-  "RUN OUT":{ic:"🏃",cls:"runout",sub:"RUN OUT"},
-  "FREE HIT":{ic:"🟡",cls:"freehit",sub:"FREE HIT"},
-  "HAT-TRICK BALL":{ic:"🎩",cls:"hattrick",sub:"HAT-TRICK"},
-  "50 RUNS":{ic:"🏅",cls:"milestone",sub:"HALF CENTURY"},
-  "100 RUNS":{ic:"💯",cls:"milestone",sub:"CENTURY CELEBRATION"},
-  "150 RUNS":{ic:"🏆",cls:"milestone",sub:"150 RUNS — BRILLIANT INNINGS"}
-};
-function renderEvent(type){
-  const e = EVENT_MAP[String(type).toUpperCase()] || { ic:"🏏", cls:"", sub:"BRKLIVE19" };
-  const card = $("evCard");
-  card.className = "evCard " + e.cls;
-  $("evIcon").textContent = e.ic;
-  $("evText").textContent = String(type).toUpperCase();
-  $("evSub").textContent  = e.sub;
-}
-
-/* MASTER RENDER */
-function render(){
-  if (!S) return;
-  const w = $("waiting");
-  if (w) w.style.display = "none";
-
-  const ov = S.overlay || {};
-  const broadcast = S.broadcast || {};
-  const view = String(ov.view || "default").toLowerCase();
-  const mode = String(S.mode || "default").toLowerCase().replace(/\s+/g, "");
-
-  const eventId = broadcast.id || broadcast.eventId || "";
-  if (broadcast.active && eventId && eventId !== lastEventId){
-    lastEventId = eventId;
-    lastEventTime = Date.now();
-    eventLockUntil = lastEventTime + 4200;
-    renderEvent(broadcast.type || broadcast.text || "");
-    // Exclusive event mode: hide every other overlay screen, including the score strip.
-    showScreen("eventScreen");
-    const thisEventTime = lastEventTime;
-    setTimeout(()=>{
-      if (lastEventTime === thisEventTime && Date.now() >= eventLockUntil){
-        hideScreen("eventScreen");
-        eventLockUntil = 0;
-        render(); // Restore the latest score from the newest Firebase/local data.
-      }
-    }, 4250);
-    return;
-  }
-
-  // Keep the celebration exclusive even if fresh score updates arrive mid-animation.
-  // Without this lock, a Firebase update can redraw the normal score strip over the event.
-  if (eventLockUntil && Date.now() < eventLockUntil){
-    showScreen("eventScreen");
-    return;
-  }
-
-  if (mode === "playingxi" || mode === "xi" || view === "playingxi"){ renderPlayingXI(); showScreen("fullScreen"); return; }
-  if (mode === "summary" || mode === "matchsummary" || view === "summary"){ renderMatchSummary(); showScreen("fullScreen"); return; }
-  if (mode === "scorecard1"){ renderScorecard(1); showScreen("fullScreen"); return; }
-  if (mode === "scorecard2"){ renderScorecard(2); showScreen("fullScreen"); return; }
-  if (mode === "batting1" || mode === "batting2" || mode === "bowling1" || mode === "bowling2"){
-    renderInningsDetail(mode); showScreen("fullScreen"); return;
-  }
-
-  if (S.customLower && S.customLower.active){ renderCustom(); showScreen("customScreen"); return; }
-  if (ov.partnership && ov.partnership.active){ renderPartnership(); showScreen("partnershipScreen"); return; }
-  if (ov.showFOW){ renderFOW(); showScreen("fowScreen"); return; }
-
-  if (ov.playerLower && ov.playerLower.active){
-    renderPlayerDetail(String(ov.playerLower.slot||"B1").toUpperCase(), ov.playerLower.player);
-    showScreen("playerDetailScreen"); return;
-  }
-  if (ov.showBowler){ renderPlayerDetail("BOWLER", S.bowler); showScreen("playerDetailScreen"); return; }
-
-  if (ov.showTarget || view === "target"){ renderTarget(); showScreen("targetScreen"); return; }
-
-  if (ov.showTournament || view === "tournament"){ renderBanner("tournament"); showScreen("bannerScreen"); return; }
-  if (ov.showVenue      || view === "venue"){      renderBanner("venue");      showScreen("bannerScreen"); return; }
-  if (ov.showMatch      || view === "match"){      renderBanner("match");      showScreen("bannerScreen"); return; }
-  if (ov.showToss       || view === "toss"){       renderBanner("toss");       showScreen("bannerScreen"); return; }
-  if (ov.showResult     || view === "result"){     renderBanner("result");     showScreen("bannerScreen"); return; }
-
-  renderLowerThird();
-  if (ov.scoreVisible === false){ hideAllScreens(null); return; }
-  showScreen("lowerThird");
-}
-
-/* DATA INTAKE */
-function applyData(data){
-  if (!data || typeof data !== "object") return;
-  const __expectedMatch = new URLSearchParams(location.search).get('match') || new URLSearchParams(location.search).get('matchId') || '';
-  if (__expectedMatch && String(data.matchId || '') !== String(__expectedMatch)) return;
-  const incomingVersion = Number(data.__bridgeUpdatedAt || data.updatedAt || data.overlayControlAt || 0);
-  if (incomingVersion && incomingVersion < lastDataVersion) return;
-  if (incomingVersion) lastDataVersion = incomingVersion;
-
-  S = Object.assign({}, S || {}, data);
-  if (!S.overlay) S.overlay = {};
-  if (!S.customLower) S.customLower = { text:"", active:false };
-  if (!S.broadcast) S.broadcast = {};
-  render();
-}
-
-if (liveRef){
-  try {
-    if(!selectedMatchId) onValue(liveRef, snap => { const d = snap.val(); if (d) applyData(d); },
-      err => console.warn("Firebase error:", err));
-    if(selectedMatchId) onValue(ref(db,"liveScoreByMatch/"+encodeURIComponent(selectedMatchId)),snap=>{const d=snap.val();if(d && String(d.matchId||selectedMatchId)===String(selectedMatchId)) applyData(d);},err=>console.warn("Firebase match listener:",err));
-  } catch(e){ console.warn("Firebase listener failed", e); }
-}
-
-function bcHandler(ev){ const m = ev.data; if (m && m.type === "LIVE_SCORE" && m.data) applyData(m.data); }
-if (bcOverlay) bcOverlay.addEventListener("message", bcHandler);
-if (bcScorer)  bcScorer.addEventListener("message", bcHandler);
-
-let lastLocalTick = 0;
-function pollLocal(){
-  try {
-    const tick = Number(localStorage.getItem("brklive19_liveScore_tick") || 0);
-    if (tick && tick !== lastLocalTick){
-      lastLocalTick = tick;
-      const raw = localStorage.getItem("brklive19_liveScore") || localStorage.getItem("brklive19_last_liveScore");
-      if (raw) { const d=JSON.parse(raw); if (!selectedMatchId || String(d.matchId||"")===String(selectedMatchId)) applyData(d); }
-    }
-  } catch(e){}
-}
-setInterval(pollLocal, 500);
-pollLocal();
-
-window.addEventListener("storage", e=>{
-  if (e.key === "brklive19_liveScore" && e.newValue){
-    try { applyData(JSON.parse(e.newValue)); } catch(_){}
-  }
-});
-
-console.log("BROADCAST CHYRON overlay ready.");
-</script>
-
-
-
-
-
+  <div class="bowler"><div class="bowler-top"><span>🟡 <span id="bowler">BOWLER</span></span><strong id="bowlerStats">0 - 0 (0.0)</strong></div></div>
+  <div class="team right"><div class="team-meta"><span class="short" id="teamBShort">TMB</span><span class="full" id="teamBName">TEAM B</span></div><div class="crest"><div class="ball">🏏</div><strong id="crestB">TEAM B</strong></div></div>
+ </div>
+ <div class="lower-info-row">
+  <div class="cycle-under-batters" id="lowerCycle"><span class="cycle-label">TOURNAMENT</span><span class="cycle-value">—</span></div>
+  <div class="ball-by-ball" id="ballByBall"><span class="ball-heading">THIS OVER • BALL BY BALL</span><span class="ball-list">Waiting for deliveries</span></div>
+ </div>
+</section>
+<section id="display"><div class="shell"><div class="head"><span class="left-tab"><span class="trophy">🏆</span><span id="heading">LIVE SCOREBOARD</span></span><span class="tag" id="headTag">BRKLIVE19</span></div><div class="body" id="content"></div></div></section>
+<div id="fx"></div></div>
 <script>
-/* Uniformly scale the complete original lower-third; never crop or rearrange panels. */
-(function(){
-  const DESIGN_WIDTH=1780;
-  const DESIGN_HEIGHT=160;
-  function fit(){
-    const stage=document.getElementById("stage");
-    const wrap=document.querySelector("#lowerThird .ltWrap");
-    if(!stage||!wrap)return;
-    const w=stage.clientWidth||window.innerWidth||DESIGN_WIDTH;
-    const h=stage.clientHeight||window.innerHeight||720;
-    const scale=Math.min(1,Math.max(.2,(w-24)/DESIGN_WIDTH),(h-24)/DESIGN_HEIGHT);
-    wrap.style.setProperty("--brk-lt-scale",String(scale));
-  }
-  let queued=false;
-  function schedule(){
-    if(queued)return;
-    queued=true;
-    requestAnimationFrame(function(){queued=false;fit();});
-  }
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",schedule,{once:true});
-  else schedule();
-  window.addEventListener("resize",schedule,{passive:true});
-  window.addEventListener("orientationchange",schedule,{passive:true});
-  if("ResizeObserver"in window){
-    const ro=new ResizeObserver(schedule);
-    ro.observe(document.documentElement);
-  }
-  setTimeout(schedule,150);
-  setTimeout(schedule,600);
-})();
-</script>
+const $=id=>document.getElementById(id);let state={};let lastBroadcast="";
+const esc=v=>String(v??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const n=v=>Number(v)||0;
+const team=(side)=>side==="A"?(state.teamA||state.teamAName||"TEAM A"):(state.teamB||state.teamBName||"TEAM B");
+const short=(side)=>side==="A"?(state.teamAShort||state.teamAShortName||state.teamA||"TMA"):(state.teamBShort||state.teamBShortName||state.teamB||"TMB");
+const ov=v=>String(v??state.overs??state.currentOver??"0.0");
+const stat=(name)=>state.batters?.[name]||{};
+const bowlstat=(name)=>state.bowlers?.[name]||{};
+function panel(label,value,sub="",extra=""){return `<div class="panel ${extra}"><div class="label">${esc(label)}</div><div class="value">${esc(value)}</div>${sub?`<div class="sub">${esc(sub)}</div>`:""}</div>`}
+function item(label,value,sub=""){return `<div class="item"><b>${esc(label)}</b><strong>${esc(value)}</strong>${sub?`<small>${esc(sub)}</small>`:""}</div>`}
+function set(title,html,tag="BRKLIVE19"){ $("heading").textContent=title;$("headTag").textContent=tag;$("content").innerHTML=html;$("display").classList.remove("hidden");}
+function hide(){ $("display").classList.add("hidden"); $("scoreboard").style.display="none";}
+function getView(){
+ const o=state.overlay||{};return String(o.view||state.overlayView||state.mode||"default").toLowerCase();
+}
+let lowerCycleIndex=0, lowerCycleItems=[], lowerCycleTimer=null;
 
-<script>
-(function(){
- const BASE_W=1780, BASE_H=205;
- function fitAll(){
-  const stage=document.getElementById("stage"), wrap=document.querySelector("#lowerThird .ltWrap");
-  if(!stage||!wrap)return;
-  const w=stage.clientWidth||innerWidth||BASE_W, h=stage.clientHeight||innerHeight||720;
-  const scale=Math.min(1,(w-24)/BASE_W,(h-24)/BASE_H);
-  wrap.style.setProperty("--brk-lt-scale",String(Math.max(.18,scale)));
+function currentOverDeliveries(){
+ const candidates=[state.currentOverBalls,state.overBalls,state.ballByBall,state.deliveries,state.recentBalls];
+ let list=candidates.find(Array.isArray)||[];
+ const legal=n(state.legalBalls??state.totalBalls);
+ const overNo=Math.floor(legal/6);
+ // Keep every delivery in the over, including wides and no-balls (which can make 7+ entries).
+ // If the feed contains a full innings history, select only deliveries tagged for this over.
+ if(list.length){
+   const tagged=list.filter(b=>b&&b.over!==undefined&&b.over!==null);
+   if(tagged.length){
+     const current=tagged.filter(b=>{const raw=String(b.over);const m=raw.match(/^(\d+)/);return m&&Number(m[1])===overNo;});
+     if(current.length)list=current;
+     else if(legal%6===0 && overNo>0){
+       const previous=tagged.filter(b=>{const m=String(b.over).match(/^(\d+)/);return m&&Number(m[1])===overNo-1;});
+       if(previous.length)list=previous;
+     }
+   }
  }
- let raf=false;
- function schedule(){if(raf)return;raf=true;requestAnimationFrame(()=>{raf=false;fitAll()})}
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",schedule,{once:true});else schedule();
- addEventListener("resize",schedule,{passive:true});addEventListener("orientationchange",schedule,{passive:true});
- if("ResizeObserver"in window){const ro=new ResizeObserver(schedule);ro.observe(document.documentElement);const st=document.getElementById("stage");if(st)ro.observe(st)}
- setTimeout(schedule,100);setTimeout(schedule,500);
-})();
-</script>
-</body>
-</html>
+ return list;
+}
+function deliveryRuns(b){return n(b.totalRuns??b.runsConceded??b.runs??b.batRuns)+n(b.extraRuns);}
+function updateBallByBall(){
+ const el=$("ballByBall"); if(!el)return;
+ const balls=currentOverDeliveries();
+ const legal=n(state.legalBalls??state.totalBalls);
+ const completed=legal>0&&legal%6===0;
+ const label=b=>{
+   const raw=String(b.label??b.result??b.outcome??b.symbol??"").trim();
+   if(raw)return raw.toUpperCase();
+   if(b.wicket||b.isWicket)return "W";
+   const runs=n(b.runs??b.batRuns??b.batsmanRuns);
+   const extras=n(b.extraRuns??b.extras);
+   const kind=String(b.extraType??b.extra??"").toUpperCase();
+   if(/WIDE|WD/.test(kind))return `WD${extras||1}`;
+   if(/NO.?BALL|NB/.test(kind))return `NB${runs+extras}`;
+   if(/BYE|LEG.?BYE/.test(kind))return `${kind.startsWith("LEG")?"LB":"B"}${extras||runs}`;
+   return String(runs);
+ };
+ const chips=balls.map(b=>{
+   const t=label(b), cls=(b.wicket||b.isWicket||/^(W|WICKET|RO|RUN OUT)/.test(t))?"wicket":(/^(4|FOUR|6|SIX)/.test(t)?"boundary":(/^(WD|NB|LB|B)/.test(t)?"extra":""));
+   return `<span class="ball-chip ${cls}">${esc(t)}</span>`;
+ }).join("");
+ const overRuns=state.lastOverRuns??state.completedOverRuns??state.overTotalRuns??balls.reduce((a,b)=>a+deliveryRuns(b),0);
+ const overNumber=completed?Math.max(1,Math.floor(legal/6)):Math.floor(legal/6)+1;
+ const footer=completed?`<span class="last-over-total">OVER ${overNumber} TOTAL: ${esc(overRuns)} RUNS</span>`:"";
+ el.innerHTML=`<span class="ball-heading">${completed?`LAST OVER • BALL BY BALL`:`THIS OVER • BALL BY BALL`}</span><span class="ball-list">${chips||'<span style="font-size:12px;color:#e8eaff">Waiting for deliveries</span>'}</span>${footer}`;
+}
+function updateLowerCycle(){
+ const inn=n(state.innings)||1, balls=n(state.legalBalls??state.totalBalls), runs=n(state.runs??state.totalRuns);
+ const cr=state.currentRunRate??state.crr??(balls?runs/(balls/6):0);
+ const rr=state.requiredRunRate??state.rrr??0, target=state.target??state.targetScore??"—";
+ const batters=Object.values(state.batters||{});
+ const fours=state.totalFours??batters.reduce((a,x)=>a+n(x.fours),0);
+ const sixes=state.totalSixes??batters.reduce((a,x)=>a+n(x.sixes),0);
+ const oversLimit=n(state.totalOvers??state.oversLimit??state.maxOvers??20);
+ const projected=state.projectedScore??(balls?Math.round((runs/balls)*oversLimit*6):0);
+ const wickets=state.fallWickets||[], last=wickets.length?wickets[wickets.length-1]:null;
+ const lastName=last&&(last.player||last.batter||last.name||last.dismissed);
+ const lastText=last?`${lastName||"—"} • ${last.runs??last.dismissedStats?.runs??0} (${last.balls??last.dismissedStats?.balls??0})`:"None";
+ const toss=state.tossDetails||state.tossResult||[state.tossWinnerName||state.tossWinner,state.tossDecision].filter(Boolean).join(" • ")||"—";
+ const items=[
+  [`TOURNAMENT`,state.tournamentName||state.tournament||state.tournamentTitle||"—"],
+  [`MATCH TYPE`,state.matchType||state.matchFormat||state.matchCategory||state.matchNo||"—"],
+  [`TOSS`,toss],
+  [`INNINGS`,`${inn}${inn===1?"ST":inn===2?"ND":inn===3?"RD":"TH"} INNINGS`],
+  [`CURRENT RUN RATE`,Number(cr||0).toFixed(2)],
+  [`TOTAL FOURS`,fours],
+  [`TOTAL SIXES`,sixes]
+ ];
+ if(inn===1)items.push(["PROJECTED SCORE",projected||"—"]);
+ if(inn===2){items.push(["REQUIRED RUN RATE",Number(rr||0).toFixed(2)],["TARGET SCORE",target]);}
+ items.push(["LAST WICKET",lastText]);
+ lowerCycleItems=items;
+ const el=$("lowerCycle"); if(!el)return;
+ const [label,value]=items[lowerCycleIndex%items.length];
+ el.innerHTML=`<span class="cycle-label">${esc(label)}:</span><span class="cycle-value">${esc(value)}</span>`;
+}
+function startLowerCycle(){if(lowerCycleTimer)return;lowerCycleTimer=setInterval(()=>{if($('scoreboard').style.display==='block'&&lowerCycleItems.length){lowerCycleIndex=(lowerCycleIndex+1)%lowerCycleItems.length;updateLowerCycle();}},3000);}
+function renderScore(){
+ const batting=state.battingTeam||"A", bowling=state.bowlingTeam||(batting==="A"?"B":"A");
+ const runs=n(state.runs??state.totalRuns), wk=n(state.wickets??state.totalWickets);
+ const balls=n(state.legalBalls??state.totalBalls), over=`${Math.floor(balls/6)}.${balls%6} Ov`;
+ const striker=state.striker||state.b1||"—", non=state.nonStriker||state.b2||"—";
+ const s1=stat(striker),s2=stat(non), bowler=state.bowler||state.currentBowler||"—", bs=bowlstat(bowler);
+ const figures=x=>`${n(x.runs)} (${n(x.balls)})`;
+ const teamA=state.teamA||"TEAM A",teamB=state.teamB||"TEAM B";
+ const shortA=state.teamAShort||state.teamAShortName||teamA.slice(0,3).toUpperCase();
+ const shortB=state.teamBShort||state.teamBShortName||teamB.slice(0,3).toUpperCase();
+ const cr=state.currentRunRate??state.crr??(balls?((runs/(balls/6)).toFixed(2)):"0.00");
+ const rr=state.requiredRunRate??state.rrr??"0.00";
+ const target=state.target??"—";
+ const remaining=state.runsToWin??Math.max(n(target)-runs,0), ballsLeft=state.ballsRemaining??0;
+ const need=state.requiredRunsMessage||state.need|| (state.innings===2?`${shortA} Need ${remaining} Runs from ${ballsLeft} Balls`:"");
+ const values={teamA:shortA,teamAName:teamA,teamB:shortB,teamBShort:shortB,teamBName:teamB,crestA:teamA,crestB:teamB,
+ score:`${runs} - ${wk}`,overs:over,batter1:`▶ ${striker} *`,batter1Score:figures(s1),batter2:non,batter2Score:figures(s2),
+ bowler,bowlerStats:`${n(bs.wickets)} - ${n(bs.runs)} (${Math.floor(n(bs.balls)/6)}.${n(bs.balls)%6})`,
+ crr:Number(cr||0).toFixed(2),rrr:Number(rr||0).toFixed(2),target,need:need||`${teamA} • INNINGS ${state.innings||1}`};
+ Object.entries(values).forEach(([id,v])=>{const el=$(id);if(el)el.textContent=String(v);});
+ $("display").classList.add("hidden");$("scoreboard").style.display="block";
+ updateLowerCycle();updateBallByBall();startLowerCycle();
+}
+function render(){
+ const o=state.overlay||{},view=getView();
+ $("liveMatch").textContent=state.matchName||state.tournament||"CRICKET";
+ if(view==="default"||view==="live"||view==="undefined"||!view){if(o.scoreVisible===false){hide();$("scoreboard").style.display="none";return;}renderScore();return;}
+ $("scoreboard").style.display="none";
+ if(view==="summary"){renderScore();return;}
+ if(view==="batting1"||view==="batting2"||view==="bowling1"||view==="bowling2"||view==="scorecard1"||view==="scorecard2"){
+   const inn=view.endsWith("2")?2:1;const batMode=view.startsWith("batting")||view.startsWith("scorecard");
+   const snap=inn===1?(state.firstInnings||{}):(state.secondInnings||{});
+   const side=snap.team||(inn===1?state.battingTeam:"");
+   const rows=batMode?Object.entries(snap.batters||state.batters||{}).map(([name,x])=>`<tr><td>${esc(name)}</td><td>${n(x.runs)}</td><td>${n(x.balls)}</td><td>${n(x.fours)}</td><td>${n(x.sixes)}</td><td>${n(x.balls)?(100*n(x.runs)/n(x.balls)).toFixed(1):"0.0"}</td></tr>`).join(""):Object.entries(snap.bowlers||state.bowlers||{}).map(([name,x])=>`<tr><td>${esc(name)}</td><td>${Math.floor(n(x.balls)/6)}.${n(x.balls)%6}</td><td>${n(x.maidens)}</td><td>${n(x.wickets)}</td><td>${n(x.runs)}</td><td>${n(x.balls)?(n(x.runs)/(n(x.balls)/6)).toFixed(2):"0.00"}</td></tr>`).join("");
+   const headers=batMode?["BATTER","R","B","4s","6s","SR"]:["BOWLER","O","M","W","R","ECO"];
+   set(`${inn===1?"1ST":"2ND"} INNINGS • ${batMode?"BATTING":"BOWLING"} • ${team(side)}`,`<table class="table"><thead><tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows||`<tr><td colspan="6">NO ${batMode?"BATTING":"BOWLING"} DATA YET</td></tr>`}</tbody></table>`,`${n(snap.runs)} RUNS • ${n(snap.wickets)} W`);
+   return;
+ }
+ if(view==="playingxi"){
+   const a=state.xiA||[],b=state.xiB||[];
+   set("PLAYING XI",`<div class="grid two">${panel(team("A"),(a.length?a:["XI NOT AVAILABLE"]).join(" • "))}${panel(team("B"),(b.length?b:["XI NOT AVAILABLE"]).join(" • "))}</div>`);return;
+ }
+ if(view==="target"||o.showTarget){
+   const bat=state.battingTeam||"A",need=state.runsToWin??Math.max(n(state.target)-n(state.runs),0);
+   set("MATCH TARGET",`<div class="grid three">${panel("TARGET",n(state.target))}${panel("TO WIN",`${n(need)} RUNS`)}${panel("BALLS REMAINING",n(state.ballsRemaining))}</div><div class="notice" style="margin-top:8px">${esc(short(bat))} NEED <span class="accent">${n(need)} RUNS</span> FROM <span class="accent">${n(state.ballsRemaining)} BALLS</span></div>`);return;
+ }
+ if(view==="tournament"||o.showTournament){const t=state.tournament||state.tournamentName||"TOURNAMENT";const season=state.season||state.tournamentSeason||"CRICKET CUP";set("TOURNAMENT",`<div class="reference-wrap"><div class="reference-title">${esc(t)}</div><div class="reference-ribbon">${esc(season)}</div></div>`);return;}
+ if(view==="venue"||o.showVenue){set("VENUE",`<div class="notice">${esc(state.venue||"VENUE NOT SET")}</div>`);return;}
+ if(view==="match"||o.showMatch){set("MATCH",`<div class="notice"><span class="accent">${esc(state.matchName||state.matchNo||"MATCH")}</span><div class="sub">${esc(team("A"))} VS ${esc(team("B"))}</div></div>`);return;}
+ if(view==="toss"||o.showToss){const win=state.tossWinner==="A"?"A":state.tossWinner==="B"?"B":"";set("TOSS",`<div class="grid two">${panel("TOSS WON BY",win?team(win):"—")}${panel("DECISION",String(state.tossDecision||"—").toUpperCase())}</div>`);return;}
+ if(view==="result"||o.showResult){set("MATCH RESULT",`<div class="notice"><span class="accent">${esc(state.resultText||state.matchResult||"RESULT PENDING")}</span></div>`);return;}
+ if(view==="b1"||view==="b2"||view==="player_status"){
+   const p=o.playerStatus||o.playerLower||state.playerStatusDisplay||{};
+   const isB1=view==="b1";
+   const name=p.player||(isB1?state.striker:state.nonStriker)||"PLAYER";
+   const side=p.side||state.battingTeam||"A";
+   const raw=state.batters||state.batsmenStats||{};
+   let stats={};
+   if(Array.isArray(raw)){
+     stats=raw.find(x=>String(x.name||x.player||"").trim().toLowerCase()===String(name).trim().toLowerCase())||{};
+   }else if(raw&&typeof raw==="object"){
+     const key=Object.keys(raw).find(k=>k.trim().toLowerCase()===String(name).trim().toLowerCase());
+     stats=key?raw[key]||{}:{};
+   }
+   const runs=n(stats.runs??stats.run??stats.score);
+   const balls=n(stats.balls??stats.ball);
+   const fours=n(stats.fours??stats.four??stats["4s"]);
+   const sixes=n(stats.sixes??stats.six??stats["6s"]);
+   const sr=balls?(100*runs/balls).toFixed(2):"0.00";
+   const title=view==="b1"?"STRIKER • B1":view==="b2"?"NON-STRIKER • B2":"PLAYER BATTING DETAILS";
+   set(title,`<div class="compact-card">
+     <div class="compact-identity"><div class="identity-name">${esc(name)}</div><div class="identity-team">${esc(p.team||team(side))}</div></div>
+     <div class="compact-stats">
+       ${item("RUNS",runs)}${item("BALLS",balls)}${item("4s",fours)}${item("6s",sixes)}${item("STRIKE RATE",sr)}
+     </div>
+   </div>`);
+   return;
+ }
+ if(view==="bowler"||view==="bowler_status"||o.showBowler){
+   const name=state.bowler||state.currentBowler||"—";
+   const bs=bowlstat(name);
+   const balls=n(bs.balls);
+   const overs=`${Math.floor(balls/6)}.${balls%6}`;
+   const maidens=n(bs.maidens??bs.maiden);
+   const wickets=n(bs.wickets);
+   const runs=n(bs.runs);
+   const economy=balls?(runs/(balls/6)).toFixed(2):"0.00";
+   const bowlingSide=state.bowlingTeam||(state.battingTeam==="A"?"B":"A");
+   set("CURRENT BOWLER",`<div class="compact-card">
+     <div class="compact-identity"><div class="identity-name">${esc(name)}</div><div class="identity-team">${esc(team(bowlingSide))}</div></div>
+     <div class="compact-stats">
+       ${item("OVERS",overs)}${item("MAIDENS",maidens)}${item("WICKETS",wickets)}${item("RUNS",runs)}${item("ECONOMY",economy)}
+     </div>
+   </div>`);
+   return;
+ }
+ if(view==="fow"||o.showFOW){
+   const list=state.fallWickets||[];
+   const w=list.length?list[list.length-1]:null;
+   if(!w){
+     set("LAST WICKET",`<div class="notice">NO WICKET RECORDED YET</div>`);
+     return;
+   }
+   const player=w.player||w.batter||w.name||"—";
+   const teamName=w.team||team(w.side||state.battingTeam||"A");
+   const runs=n(w.runs), balls=n(w.balls), fours=n(w.fours), sixes=n(w.sixes);
+   const sr=w.sr!==undefined?String(w.sr):(balls?(100*runs/balls).toFixed(2):"0.00");
+   const dismissal=w.type||w.dismissal||w.howOut||"Dismissed";
+   const bowlerName=w.bowler||"";
+   const fallScore=w.score!==undefined?`${w.score}/${w.wicket??state.wickets}`:"—";
+   const fallOver=w.overs||w.over||"—";
+   set("LAST WICKET • BATTER DETAILS",`<div class="compact-card">
+     <div class="compact-identity">
+       <div class="identity-name">${esc(player)}</div>
+       <div class="identity-team">${esc(teamName)}</div>
+     </div>
+     <div class="dismissal-line">
+       <span class="dismissal-type">${esc(dismissal.toUpperCase())}</span>
+       ${bowlerName?`<span class="dismissal-bowler">BOWLER: ${esc(bowlerName)}</span>`:""}
+       <span class="dismissal-fall">FALL: ${esc(fallScore)} • ${esc(fallOver)} OV</span>
+     </div>
+     <div class="compact-stats">
+       ${item("RUNS",runs)}${item("BALLS",balls)}${item("4s",fours)}${item("6s",sixes)}${item("STRIKE RATE",sr)}
+     </div>
+   </div>`);
+   return;
+ }
+ if(view==="partnership"){
+   const p=o.partnership||{};set("CURRENT PARTNERSHIP",`<div class="grid three">${panel("BATTER 1",state.striker||"—")}${panel("PARTNERSHIP",`${n(state.partnershipRuns)} RUNS`,`${n(state.partnershipBalls)} BALLS`)}${panel("BATTER 2",state.nonStriker||"—")}</div>`);return;
+ }
+ if(view==="points"){
+   const rows=state.pointTable||state.pointsTable||[];set("LEAGUE POINT TABLE",`<table class="table"><thead><tr><th>POS</th><th>TEAM</th><th>P</th><th>W</th><th>L</th><th>PTS</th><th>NRR</th></tr></thead><tbody>${rows.slice(0,5).map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.team||x.name)}</td><td>${n(x.p)}</td><td>${n(x.w)}</td><td>${n(x.l)}</td><td>${n(x.pts)}</td><td>${n(x.nrr).toFixed(2)}</td></tr>`).join("")||"<tr><td colspan='7'>POINT TABLE DATA NOT AVAILABLE</td></tr>"}</tbody></table>`);return;
+ }
+ if(view==="custom"&&state.customLower?.active){set("BRKLIVE19",`<div class="notice">${esc(state.customLower.text||"")}</div>`);return;}
+ // Unknown controller display mode: still show the mode name and useful live data rather than a blank screen.
+ set(view.replace(/_/g," ").toUpperCase(),`<div class="notice">${esc(state.resultText||state.matchName||`${team(state.battingTeam||"A")} • ${n(state.runs)}/${n(state.wickets)} • ${ov()}`)}</div>`);
+}
+function receive(packet){
+ if(!packet)return;
+ if(packet.data&&packet.type==="LIVE_SCORE")packet=packet.data;
+ if(packet.data&&packet.data.data)packet=packet.data.data;
+ if(packet.__bridgeUpdatedAt&&state.__bridgeUpdatedAt&&packet.__bridgeUpdatedAt<state.__bridgeUpdatedAt)return;
+ state={...state,...packet};
+ if(packet.overlay)state.overlay={...(state.overlay||{}),...packet.overlay};
+ render();
+ const event=String(packet.broadcast?.type||packet.animation||packet.lastEvent||"").toUpperCase();
+ if(event&&event!==lastBroadcast){lastBroadcast=event;showFx(event);}
+}
+let fxTimer=null;
+function showFx(event){
+ const key=String(event||"").toUpperCase().replace(/[_-]+/g," ").replace(/\s+/g," ").trim();
+ const map={"FOUR":["FOUR!","BOUNDARY • 4 RUNS","fx-four"],"SIX":["SIX!","MAXIMUM • 6 RUNS","fx-six"],"WICKET":["WICKET!","THE BATTER IS OUT","fx-wicket"],"HAT TRICK":["HAT-TRICK!","THREE WICKETS IN SUCCESSION","fx-hattrick"],"HAT TRICK BALL":["HAT-TRICK!","HAT-TRICK BALL","fx-hattrick"],"HATTRICK":["HAT-TRICK!","THREE WICKETS IN SUCCESSION","fx-hattrick"],"RUN OUT":["RUN OUT!","BRILLIANT FIELDING","fx-runout"],"FREE HIT":["FREE HIT!","SPECIAL DELIVERY","fx-freehit"]};
+ const fx=map[key];if(!fx)return;
+ $("display").classList.add("hidden");$("scoreboard").style.display="none";
+ // Hide any visible lower-third score elements so the event graphic is the only lower-third content.
+ document.querySelectorAll("#display,#scoreboard").forEach(el=>el.classList.add("hidden"));
+ $("fx").innerHTML=`<div class="ballfx ${fx[2]}" data-sub="${fx[1]}">${fx[0]}</div>`;
+ if(fxTimer)clearTimeout(fxTimer);
+ fxTimer=setTimeout(()=>{$("fx").innerHTML="";fxTimer=null;render();},2350);
+}
+try{const ch=new BroadcastChannel("BRKLIVE19_LIVE_OVERLAY");ch.onmessage=e=>receive(e.data);const ch2=new BroadcastChannel("BRKLIVE19_SCORER_DATA");ch2.onmessage=e=>receive(e.data);}catch(e){}
+function poll(){try{const p=JSON.parse(localStorage.getItem("brklive19_liveScore")||localStorage.getItem("brklive19_last_liveScore")||"null");if(p)receive(p);}catch(e){}}
+window.addEventListener("storage",e=>{if(e.key==="brklive19_liveScore"||e.key==="brklive19_last_liveScore")poll();});
+poll();setInterval(poll,500);
+function fit(){const s=$("stage");const scale=Math.min(innerWidth/1920,innerHeight/1080);s.style.transform=`scale(${scale})`;s.style.left=((innerWidth-1920*scale)/2)+"px";s.style.top=((innerHeight-1080*scale)/2)+"px";}
+addEventListener("resize",fit);fit();
+</script></body></html>
+<style>
+#scoreboard .batters{height:128px; padding:5px 15px; gap:0; justify-content:center}
+#scoreboard .player{gap:clamp(24px,3.2vw,58px); padding:3px 0; min-height:31px}
+#scoreboard .player b{margin-left:0}
+#scoreboard .cycle-under-batters{display:flex;align-items:center;justify-content:center;gap:12px;width:50%;min-width:0;padding:8px 18px;box-sizing:border-box;overflow:hidden;font-style:normal;line-height:1.05;border-right:3px solid #d9a927}
+#scoreboard .cycle-under-batters .cycle-label{font-size:18px;font-weight:1000;color:#07529a;white-space:nowrap;letter-spacing:.5px}
+#scoreboard .cycle-under-batters .cycle-value{font-size:23px;font-weight:1000;color:#071b39;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#scoreboard .bowler{height:76px;display:flex;flex-direction:column;align-items:stretch;justify-content:center;padding:7px 13px;gap:7px;min-width:330px}
+#scoreboard .bowler-top{display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap}
+#scoreboard .bowler-top>span{font-size:20px;overflow:hidden;text-overflow:ellipsis}
+#scoreboard .bowler-top strong{font-size:22px}
+#scoreboard .lower-info-row{position:absolute;left:64px;top:119px;width:1792px;height:78px;display:flex;align-items:stretch;background:linear-gradient(90deg,#f8fbff 0%,#e7edf8 50%,#32108b 50%,#10063b 100%);border:4px solid #efbd22;border-top:0;border-radius:0 0 28px 28px;box-shadow:0 8px 12px #0008;overflow:hidden}
+#scoreboard .lower-info-row:after{content:"";position:absolute;left:50%;top:-2px;height:82px;width:38px;transform:translateX(-50%);background:#efbd22;clip-path:polygon(78% 0,100% 0,22% 100%,0 100%);z-index:3;pointer-events:none}
+#scoreboard .lower-info-row .cycle-under-batters{width:50%;height:100%;display:flex;align-items:center;justify-content:center;gap:18px;padding:6px 28px;box-sizing:border-box;border:0;background:linear-gradient(180deg,#fff,#dce5f2);overflow:hidden}
+#scoreboard .lower-info-row .cycle-under-batters .cycle-label{font-size:22px;font-weight:1000;color:#092957;letter-spacing:.3px;white-space:nowrap;text-transform:uppercase}
+#scoreboard .lower-info-row .cycle-under-batters .cycle-value{font-size:29px;font-weight:1000;color:#071b39;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+#scoreboard .lower-info-row .ball-by-ball{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:18px;width:50%;height:100%;min-width:0;padding:6px 28px 6px 38px;box-sizing:border-box;background:linear-gradient(110deg,#35109b,#12064b);overflow:hidden}
+#scoreboard .ball-heading{font-size:25px;letter-spacing:.5px;color:#fff;font-weight:1000;font-style:italic;white-space:nowrap;text-shadow:0 2px 3px #0008}
+#scoreboard .ball-list{display:flex;align-items:center;justify-content:center;gap:9px;overflow:hidden;white-space:nowrap;min-height:48px}
+#scoreboard .ball-chip{display:inline-flex;align-items:center;justify-content:center;min-width:54px;height:54px;padding:0 10px;border:3px solid #dceaff;border-radius:15px;background:linear-gradient(#fff,#d9e4f2);color:#071b39;font-size:29px;font-weight:1000;font-style:italic;box-shadow:0 3px 5px #0008}
+#scoreboard .ball-chip.wicket{background:linear-gradient(#ff4650,#c60018);border-color:#ffe4e4;color:#fff}
+#scoreboard .ball-chip.boundary{background:linear-gradient(#ffe45a,#f2b900);border-color:#fff0a6;color:#071b39}
+#scoreboard .ball-chip.extra{background:linear-gradient(#8cf0ff,#1bb8e4);border-color:#e6fcff;color:#071b39}
+#scoreboard .ball-chip.wicket{background:#e52332;color:#fff}
+#scoreboard .ball-chip.boundary{background:#f4c531;color:#071b39}
+#scoreboard .ball-chip.extra{background:#6be0ff;color:#071b39}
+</style>
+
+<style>
+@media (max-width:1920px){#scoreboard .lower-info-row .cycle-under-batters .cycle-value{max-width:650px}}
+</style>
+
+<style>
+/* Allow every delivery in an over to be visible; wrap to additional lines instead of truncating at six. */
+#ballByBall{min-width:0;min-height:58px;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:5px 12px;overflow:visible}
+#ballByBall .ball-list{display:flex;flex-wrap:wrap;align-items:center;gap:5px;white-space:normal;overflow:visible;max-height:none;}
+#ballByBall .ball-chip{flex:0 0 auto;min-width:27px;height:25px;padding:0 7px;font-size:14px;}
+#ballByBall .last-over-total{font-size:13px;font-weight:1000;letter-spacing:.5px;color:#ffe58a;white-space:nowrap;}
+</style>
